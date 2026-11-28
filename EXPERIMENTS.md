@@ -305,3 +305,54 @@ modelo real, en la DGX.
     compara la llamada tal como la escribe el modelo, que sigue llevando la persona repetida.
     Lo dejamos así a propósito: el error es del modelo, y lo que hemos arreglado es el
     resultado que recibe el usuario.
+
+---
+
+### 2026-11-28 · Fase 3 · Revisión del conjunto dorado
+
+**Qué queríamos saber.** Si las 50 preguntas de `rag/gold/gold.jsonl` miden lo que dicen medir.
+El conjunto lo redactó un agente de código leyendo el corpus, así que corríamos el riesgo de
+que las preguntas copiaran la redacción de la ley (eso favorece a BM25) y de que alguna
+evidencia no contuviera de verdad la respuesta.
+
+**Qué hicimos.** Otro agente de código revisó pregunta por pregunta, con cuatro criterios:
+
+1. la evidencia contiene la respuesta completa;
+2. la pregunta está redactada como la haría un usuario;
+3. la pregunta tiene una sola respuesta;
+4. las etiquetas son correctas.
+
+Para detectar las preguntas que calcaban la ley, se midió qué parte de las palabras de cada
+pregunta aparece también en su evidencia. Cada evidencia nueva se copió literalmente del
+corpus y se comprobó con `python -m rag.gold audit`.
+
+**Qué cambió.**
+
+- **Cuatro evidencias no contenían la respuesta:**
+  - g15 no incluía el 22 %;
+  - g28 y g36 eran solo la frase que introduce una lista («por las siguientes causas:», «los
+    siguientes requisitos:»), sin la lista;
+  - g47 preguntaba por renta y patrimonio y solo traía la renta.
+
+  Ahora apuntan al texto que responde. g47 pasa a `mode = all`, con las dos líneas del anexo
+  IV. La evidencia nueva de g36 aparece en la orden y en la ley, y las dos son igual de
+  válidas.
+- **Diez preguntas pasan a lenguaje de usuario:** g01, g02, g04, g23, g24, g26, g28, g44, g45 y
+  g46. Por ejemplo, g04 decía «¿Puede una persona formar parte de dos unidades de convivencia a
+  la vez?», que es casi la frase de la ley. Ahora dice «Paso temporadas en casa de mis padres y
+  en la de mi pareja, ¿puedo estar incluido en las dos solicitudes?».
+- **Una pregunta nueva sobre cómo se combinan IMV y CAPI,** que es lo que más preguntará un
+  usuario: «nos dicen que por poco no nos toca el IMV, ¿podemos cobrar al menos la ayuda por los
+  niños?». Sustituye a g39, que preguntaba la fecha de entrada en vigor de un real decreto.
+- **Etiquetas:** g08 pasa a formal y g16, que define la unidad monoparental, pasa a la
+  categoría de convivencia.
+- **Proporción de preguntas coloquiales:** de 14 de 50 a 24 de 50.
+
+**Qué pasó.** Las 50 preguntas siguen resolviéndose a fragmentos del corpus y los tests del RAG
+pasan. Falta volver a medir Recall@k y MRR con el conjunto revisado. Además, como λ y el umbral
+de «no lo sé» se eligieron con el conjunto anterior, conviene repetir también ese ajuste.
+
+**Qué concluimos.** Esperamos que las cifras bajen algo, sobre todo las de BM25, porque las
+preguntas reescritas ya no comparten vocabulario con la ley. Eso es lo que queríamos: el
+conjunto anterior las inflaba. El conjunto sigue sin haberlo escrito una persona del equipo.
+Si alguien lo lee y lo valida, hay que dejarlo anotado aquí.
