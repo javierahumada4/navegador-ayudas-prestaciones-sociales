@@ -27,6 +27,7 @@ import numpy as np
 
 from rag.chunking import build_chunks, consecutive_distances, describe, sentence_spans
 from rag.embed import DEFAULT_QUERY_INSTRUCTION, CachedEmbedFn, Embedder
+from rag.generate import DEFAULT_CHUNKING, DEFAULT_WEIGHT_BM25
 from rag.gold import (
     GoldItem,
     item_recall,
@@ -49,7 +50,6 @@ REPORTS_DIR = Path("reports")
 FIGURES_DIR = Path("docs/fase3_figs")
 KS = (1, 3, 5, 10)
 DEPTH = 20  # ranking depth used for Recall@k and MRR
-DEFAULT_CHUNKING = "recursive:800:100"
 LAMBDA_GRID = [round(0.1 * i, 1) for i in range(11)]
 
 
@@ -448,17 +448,17 @@ def main() -> None:
 
     chunking = sub.add_parser("chunking")
     chunking.add_argument("--specs", nargs="+", default=[DEFAULT_CHUNKING, "semantic:0.65:1000"])
-    chunking.add_argument("--weight", type=float, default=0.5)
+    chunking.add_argument("--weight", type=float, default=DEFAULT_WEIGHT_BM25)
     for name in ("lambda", "instructions", "tokenizer"):
         sub.add_parser(name).add_argument("--chunking", default=DEFAULT_CHUNKING)
     failures = sub.add_parser("failures")
     failures.add_argument("--chunking", default=DEFAULT_CHUNKING)
-    failures.add_argument("--weight", type=float, default=0.5)
+    failures.add_argument("--weight", type=float, default=DEFAULT_WEIGHT_BM25)
     failures.add_argument("-k", type=int, default=5)
     sub.add_parser("calibrate").add_argument("--chunking", default=DEFAULT_CHUNKING)
     generation = sub.add_parser("generation")
     generation.add_argument("--chunking", default=DEFAULT_CHUNKING)
-    generation.add_argument("--weight", type=float, default=0.5)
+    generation.add_argument("--weight", type=float, default=DEFAULT_WEIGHT_BM25)
     generation.add_argument("--min-score", type=float, default=0.0)
     generation.add_argument("--retriever", default="hybrid")
     generation.add_argument("-k", type=int, default=5)

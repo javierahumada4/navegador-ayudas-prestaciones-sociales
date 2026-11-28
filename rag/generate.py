@@ -38,9 +38,14 @@ from rag.retriever import (
 
 log = logging.getLogger("arca.rag")
 
+# Chosen on the gold set (results/fase3/, rag/README.md): recursive 800/100 gives the best
+# hybrid MRR, also under 5-fold cross-validation, and lambda = 0.1 is the best MRR on it.
 DEFAULT_CHUNKING = "recursive:800:100"
-DEFAULT_WEIGHT_BM25 = 0.5  # λ of the hybrid retriever, see docs/experiments_fase3.md
-DEFAULT_MIN_DENSE_SCORE = 0.0  # below this top-1 cosine the question is out of the corpus
+DEFAULT_WEIGHT_BM25 = 0.1  # λ of the hybrid retriever: weight of BM25, 1 - λ for dense
+# The "no lo sé" gate stays off: the top-1 cosine of the unanswerable questions (median 0.68)
+# overlaps the answerable ones (median 0.70), so any useful threshold drops answerable questions.
+# Abstention relies on the model and on the citation check instead.
+DEFAULT_MIN_DENSE_SCORE = 0.0
 DEFAULT_GENERATOR = "Qwen/Qwen3-1.7B"
 
 ABSTENTION = (
