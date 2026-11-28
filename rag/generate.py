@@ -139,15 +139,17 @@ class Generator:
         self.tokenizer = None
 
     def load(self) -> None:
-        """Take the weights from the process-wide pool (``agent/models.py``).
+        """Load the generator once, lazily, so that ``/health`` does not touch the GPU."""
+        import torch
+        from transformers import AutoModelForCausalLM, AutoTokenizer
 
-        Inside the API the generator is the same Qwen3-1.7B that ``/tools`` already holds: a
-        private copy cost 3.4 GB of the 16 GB slice and made the full API run out of memory
-        (scorecard of 2026-11-24). Outside the API the pool loads it once and shares it.
-        """
-        from agent.models import POOL, BrainSpec
-
-        self.tokenizer, self.model = POOL.get(BrainSpec("rag", self.model_id, None, False, 400))
+        cuda = torch.cuda.is_available()
+        dtype = torch.bfloat16 if cuda and torch.cuda.is_bf16_supported() else torch.float32
+        self.tokenizer = AutoTokenizer.from_pretrained(self.model_id)
+        model = AutoModelForCausalLM.from_pretrained(
+            self.model_id, dtype=dtype, device_map="auto" if cuda else "cpu"
+        )
+        self.model = model.eval()
 
     def generate(self, prompt: str, max_new_tokens: int = 400) -> str:
         import torch
