@@ -4,7 +4,8 @@ Asistente para orientar sobre el **Ingreso Mínimo Vital (IMV)** y el **Compleme
 para la Infancia (CAPI)**. A partir de la descripción de un hogar, calcula la cuantía mensual
 que le correspondería en 2026, explica qué requisito falla cuando no hay derecho, busca otras
 convocatorias públicas en la Base de Datos Nacional de Subvenciones (BDNS) y guarda un informe
-para el usuario.
+para el usuario. También responde preguntas sobre la normativa citando los artículos en los
+que se apoya.
 
 Es la práctica final de Modelos Generativos Profundos (Máster en Inteligencia Artificial,
 ICAI, 2026-2027). Está construida sobre la plantilla ARCA. El enunciado está en
@@ -20,7 +21,7 @@ ICAI, 2026-2027). Está construida sobre la plantilla ARCA. El enunciado está e
 |---|---|---|---|
 | 1. Razonamiento | [`rlm/`](rlm/README.md) | `POST /reasoning` | Hecha: Qwen3-1.7B destilado de Qwen3-4B, SFT + GRPO |
 | 2. Herramientas | [`tool_use/`](tool_use/README.md) | `POST /tools` | Hecha: `calcular_imv`, `consultar_ayudas`, `guardar_informe` |
-| 3. Conocimiento | `rag/` | `POST /rag` | Pendiente |
+| 3. Conocimiento | [`rag/`](rag/README.md) | `POST /rag` | Hecha: Ley 19/2021 y normativa del IMV, recuperación híbrida y respuestas con citas |
 | 4. Agente | `agent/` | `POST /agent` | Pendiente |
 
 ## Resultados principales
@@ -42,6 +43,13 @@ fichero y explicación correctos.
 | Qwen3-1.7B base | **0,750** | 0,150 |
 | Qwen3-1.7B + LoRA GRPO | 0,650 | 0,125 |
 
+**Fase 3.** 50 preguntas sobre la normativa del IMV, con la configuración elegida (troceado
+recursivo 800/100 y λ = 0,1):
+
+| Recall@5 | MRR | Responde | Cita un fragmento relevante | Se abstiene sin respuesta |
+|---:|---:|---:|---:|---:|
+| 0,70 | 0,49 | 0,78 | 0,48 | 7 de 8 |
+
 El análisis de cada resultado, con sus fallos, está en el README de cada fase. El registro
 fechado de lo que hemos probado está en [`EXPERIMENTS.md`](EXPERIMENTS.md).
 
@@ -56,11 +64,15 @@ tool_use/            Fase 2: herramientas, bucle de cinco pasos, banco y métric
   domain_tools.py    calcular_imv, consultar_ayudas (BDNS) y guardar_informe
   executor.py        Bucle prompt → generación → parseo → ejecución → observación
   bench/             Banco de 40 casos y bancos por herramienta
+rag/                 Fase 3: corpus legal, troceado, BM25/denso/híbrido, respuestas con citas
+  corpus/            Snapshot de la Ley 19/2021, reales decretos y página de la Seguridad Social
+  gold/              Conjunto dorado de 50 preguntas y 8 sin respuesta
 api/                 FastAPI con los cuatro endpoints de la práctica
 results/
   rlm_final/         Datos, trazas, informes y curvas de la ejecución final de la fase 1
   fase2/             Salidas completas de la evaluación de la fase 2
-tests/               Tests sin GPU de motor, generador, recompensas, paso GRPO y herramientas
+  fase3/             Troceado, λ, calibración, fallos y respuestas de la fase 3
+tests/               Tests sin GPU de motor, generador, recompensas, paso GRPO, herramientas y RAG
 docs/                Enunciado, rúbrica, guías de la plantilla y nuestra propuesta
 ```
 
@@ -72,15 +84,15 @@ Hace falta Python 3.11 y [`uv`](https://docs.astral.sh/uv/).
 git clone https://github.com/javierahumada4/navegador-ayudas-prestaciones-sociales.git
 cd navegador-ayudas-prestaciones-sociales
 cp .env.example .env
-uv sync --extra train        # torch, transformers, TRL y PEFT
-uv run --extra train pytest  # todos los tests; ninguno necesita GPU
-make test-logic              # solo motor, generador, validación y recompensas
+uv sync --extra train --extra rag              # torch, transformers, TRL, PEFT y RAG
+uv run --extra train --extra rag pytest        # todos los tests; ninguno necesita GPU
+make test-logic                                # solo motor, generador, validación y recompensas
 ```
 
 **Levantar la API:**
 
 ```bash
-uv run arca-api              # http://localhost:8000/docs
+uv run --extra train --extra rag arca-api      # http://localhost:8000/docs
 ```
 
 Para que `/reasoning` y `/tools` respondan hay que configurar `.env`:
@@ -89,6 +101,8 @@ Para que `/reasoning` y `/tools` respondan hay que configurar `.env`:
   de Hugging Face `JES0406/imv-sft-lora/grpo_final`.
 - `/tools` usa por defecto Qwen3-1.7B sin adaptador, que es el mejor cerebro de herramientas
   según nuestra evaluación (`ARCA_TOOLS_BRAIN=base`).
+- `/rag` no necesita configuración: usa el corpus de `rag/corpus/` y crea el índice la
+  primera vez que se le llama.
 
 Cómo exponer la API para la corrección está en [`api/README.md`](api/README.md).
 
@@ -98,6 +112,7 @@ Cómo exponer la API para la corrección está en [`api/README.md`](api/README.m
 make rlm-from-zero    # fase 1: datos, destilación, SFT, GRPO, evaluación y curvas (~12 h)
 uv run --extra train python -m tool_use.compare --brain base \
     --out reports/phase2_base.json   # fase 2: con y sin herramientas (~10 min)
+uv run --extra train --extra rag python -m rag.evaluate generation   # fase 3: respuestas (~10 min)
 ```
 
 ## Equipo

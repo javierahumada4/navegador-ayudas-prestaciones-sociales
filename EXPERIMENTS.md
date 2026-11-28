@@ -191,6 +191,68 @@ mismo verificador. Base, SFT y GRPO sobre `test` y los tres conjuntos fuera de d
 
 ---
 
+### 2026-11-19 · Fase 3 · Corpus de la normativa del IMV
+
+**Qué queríamos saber.** Qué documentos hacen falta para responder lo que el motor de la fase 1
+no cubre: plazos, obligaciones, compatibilidad con el trabajo y sanciones.
+
+**Qué hicimos.** `rag/fetch_corpus.py` descarga de la API de datos abiertos del BOE la versión
+vigente de la Ley 19/2021, de tres reales decretos y de una orden ministerial. Además baja la
+página del IMV de la Seguridad Social, con las cuantías de 2026. Como distractor, añadimos el
+RDL 20/2020, que está derogado.
+
+**Qué pasó.**
+- **Tamaño:** 7 documentos y unos 606.000 caracteres.
+- **El BOE consolidado ya incluía reformas de 2026.** Por eso guardamos el corpus en Git, con
+  fecha y SHA-256 en `MANIFEST.json`: si se vuelve a descargar, cambian los textos y los ids de
+  fragmento.
+- **La página de la Seguridad Social traía mucho ruido** (menús, cookies). Nos quedamos solo
+  con el contenido principal.
+
+**Qué concluimos.** La ley y la página de la Seguridad Social dicen muchas cosas con palabras
+distintas. Eso da fragmentos igual de válidos, que hay que anotar en el conjunto dorado.
+
+---
+
+### 2026-11-20 · Fase 3 · Umbral del troceado semántico
+
+**Qué queríamos saber.** Si el umbral de 0,25 que propone la plantilla sirve para este corpus.
+
+**Qué hicimos.** Medimos la distancia coseno entre frases seguidas con Qwen3-Embedding-0.6B,
+sobre unos 3.000 pares de frases.
+
+**Qué pasó.**
+- **Los percentiles 5, 25, 50, 75 y 95 de la distancia son 0,22, 0,43, 0,57, 0,69 y 0,80.**
+- **Con 0,25 salen 2.800 fragmentos de 215 caracteres de media,** casi una frase cada uno.
+- **Con 0,65 salen unos 1.150 fragmentos de unos 530 caracteres,** un tamaño parecido al del
+  recursivo 800/100.
+
+**Qué concluimos.** Usamos 0,65 para comparar el troceado semántico con el recursivo en
+igualdad de condiciones.
+
+---
+
+### 2026-11-24 · Fase 3 · Primer ajuste de λ y del umbral de «no lo sé»
+
+**Qué queríamos saber.** Qué λ del híbrido y qué umbral de abstención elegir, con el primer
+conjunto dorado.
+
+**Qué hicimos.**
+- `rag.evaluate lambda` en los troceados recursivos 800/100 y 1200/150, con validación cruzada
+  de 5 particiones.
+- `rag.evaluate calibrate` en el mejor de los dos.
+
+**Qué pasó.**
+- **Ganaron el recursivo 1200/150 y λ = 0,4:** Recall@5 0,70 y MRR 0,51. Con validación
+  cruzada, el MRR era 0,47.
+- **Umbral elegido: 0,54.**
+
+**Qué concluimos.** Fijamos esos valores, pero solo en un fichero de entorno, no en el código.
+Más tarde vimos que el conjunto dorado favorecía a BM25 (entrada del 2026-11-28), así que el
+ajuste se repitió.
+
+---
+
 ### 2026-11-28 · Fase 2 · Revisión de las métricas
 
 **Qué queríamos saber.** Si los 13 fallos del modelo base eran todos del modelo.
@@ -356,3 +418,70 @@ de «no lo sé» se eligieron con el conjunto anterior, conviene repetir tambié
 preguntas reescritas ya no comparten vocabulario con la ley. Eso es lo que queríamos: el
 conjunto anterior las inflaba. El conjunto sigue sin haberlo escrito una persona del equipo.
 Si alguien lo lee y lo valida, hay que dejarlo anotado aquí.
+
+---
+
+### 2026-11-28 · Fase 3 · Troceado, λ y umbral con el conjunto revisado
+
+**Qué queríamos saber.** Si con el conjunto dorado revisado cambian el mejor troceado, λ y el
+umbral.
+
+**Qué hicimos.** Lanzamos en la DGX estos subcomandos de `rag.evaluate`:
+- `chunking` con recursivo 800/100, recursivo 1200/150 y semántico 0,65/1000;
+- `lambda` en los dos recursivos;
+- `calibrate` en los dos recursivos;
+- `failures`.
+
+Resultados en [`results/fase3/`](results/fase3/).
+
+**Qué pasó.**
+- **Mejor troceado: recursivo 800/100.** Con el híbrido da Recall@5 0,70 y MRR 0,48; el
+  1200/150 da 0,68 y 0,47, y el semántico 0,67 y 0,43. Con validación cruzada, el MRR del
+  800/100 es 0,455 y el del 1200/150, 0,438.
+- **λ: el mejor MRR es con λ = 0,1 (0,492).** Entre 0 y 0,4 cambia una o dos preguntas, y a
+  partir de 0,5 empeora.
+- **BM25 cae:** en el recursivo 800/100, solo BM25 pasa de 0,51 a 0,43 de Recall@5, y el denso
+  de 0,68 a 0,70. Con preguntas coloquiales, BM25 se queda en 0,25.
+- **El umbral no separa las preguntas:** las 8 sin respuesta tienen un coseno mediano de 0,68 y
+  las 50 con respuesta, de 0,70.
+
+**Qué concluimos.**
+- **Fijamos en `rag/generate.py` el recursivo 800/100, λ = 0,1 y el umbral desactivado.** Ahora
+  `rag/evaluate.py` toma esos mismos valores, para que la evaluación y la API no se desalineen.
+- **BM25 casi no aporta con preguntas de usuario.** El conjunto anterior lo hacía parecer útil
+  porque sus preguntas copiaban el vocabulario de la ley.
+- **Un umbral de abstención basado en el coseno no funciona** cuando las preguntas sin
+  respuesta son del mismo dominio que el corpus.
+
+---
+
+### 2026-11-28 · Fase 3 · Respuestas con citas
+
+**Qué queríamos saber.** Cuántas respuestas citan un fragmento relevante, y si el sistema se
+abstiene cuando debe.
+
+**Qué hicimos.** `rag.evaluate generation` con la configuración elegida, comparada con la
+anterior (1200/150, λ = 0,4 y umbral 0,54). Qwen3-1.7B, decodificación greedy, los 5 mejores
+fragmentos.
+
+**Qué pasó.**
+- **Responde en el 78 % de las preguntas con respuesta,** frente al 74 % de la configuración
+  anterior.
+- **Cita un fragmento relevante en el 48 %,** frente al 46 %.
+- **El 89 % de las cifras de las respuestas aparece en lo citado.**
+- **Se abstiene en 7 de las 8 preguntas sin respuesta.** La que falla es la de las ayudas al
+  alquiler para jóvenes: responde citando los requisitos del CAPI.
+- **De las 11 abstenciones en preguntas con respuesta, 7 están justificadas:** el fragmento
+  relevante no se había recuperado.
+- **Errores típicos:**
+  - leer otra fila de una tabla (g20: 52.819,20 € en lugar de 26.409,60 €);
+  - mezclar el límite de patrimonio con el de activos (g21);
+  - abstenerse teniendo el fragmento (g02).
+
+**Qué concluimos.**
+- **El cuello de botella es la recuperación,** sobre todo con preguntas coloquiales y de
+  procedimiento, más que la generación.
+- **La métrica de citas relevantes es un mínimo.** En g05 y g45 la respuesta es correcta y cita
+  un fragmento que dice lo mismo con otras palabras, pero no es el anotado.
+- **No hemos ejecutado las ablaciones** de la instrucción de la consulta ni del tokenizador de
+  BM25.

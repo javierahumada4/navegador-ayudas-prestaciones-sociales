@@ -152,7 +152,7 @@ class HybridRetriever:
 
     Takes the top ``pool`` hits from each retriever, rescales each list with min-max so they are
     comparable, merges by chunk id and returns the top ``top_k`` by the weighted sum. λ is chosen
-    on the gold set with ``rag/evaluate.py`` (see ``docs/experiments_fase3.md``).
+    on the gold set with ``rag/evaluate.py`` (see ``rag/README.md``).
     """
 
     name = "hybrid"

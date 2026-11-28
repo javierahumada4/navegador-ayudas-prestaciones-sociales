@@ -10,9 +10,7 @@ script regenerates them::
 The BOE publishes *versioned* consolidated texts: each block (article, annex...) carries every
 version it has had, some of them not in force yet. We keep the version in force on the day of
 the download, render tables one row per line (flattening glues the cells into prose) and glue
-chapter headings to the article that follows so a chunk never loses its context. The logic
-mirrors the ``consultar_boe`` tool of phase 2, copied here so that ``rag/`` does not depend on
-branches that are not merged into ``main``.
+chapter headings to the article that follows so a chunk never loses its context.
 """
 
 from __future__ import annotations

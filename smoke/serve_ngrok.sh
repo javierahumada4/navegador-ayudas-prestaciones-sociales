@@ -37,7 +37,7 @@ if curl -s "localhost:$ARCA_API_PORT/health" >/dev/null; then
 fi
 
 mkdir -p runs
-uv run --extra train arca-api > runs/api.log 2>&1 &
+uv run --extra train --extra rag arca-api > runs/api.log 2>&1 &
 API_PID=$!
 trap 'kill $API_PID 2>/dev/null' EXIT
 

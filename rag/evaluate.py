@@ -47,7 +47,7 @@ from rag.retriever import (
 )
 
 REPORTS_DIR = Path("reports")
-FIGURES_DIR = Path("docs/fase3_figs")
+FIGURES_DIR = Path("results/fase3")
 KS = (1, 3, 5, 10)
 DEPTH = 20  # ranking depth used for Recall@k and MRR
 LAMBDA_GRID = [round(0.1 * i, 1) for i in range(11)]
