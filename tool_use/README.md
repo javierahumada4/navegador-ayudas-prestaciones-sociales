@@ -152,16 +152,16 @@ trazas por turno se quedaron en la máquina de evaluación.
 |---|---:|---:|---:|---:|
 | Selección de herramienta (40) | 0,950 | 0,250 | **0,975** | 0,250 |
 | Argumentos de la primera llamada (40) | 0,900 | 0,250 | **0,925** | 0,250 |
-| Secuencia correcta (40) | **0,900** | 0,250 | **0,900** | 0,250 |
+| Secuencia correcta (40) | **0,925** | 0,250 | **0,925** | 0,250 |
 | Argumentos de todas las llamadas (30) | **0,833** | 0,000 | **0,833** | 0,000 |
 | Varios pasos (6) | **0,667** | 0,000 | 0,500 | 0,000 |
-| Importes exactos (21) | **0,810** | 0,190 | 0,619 | 0,095 |
+| Importes exactos (21) | **0,857** | 0,190 | 0,667 | 0,095 |
 | Informe verificado en disco (4) | **0,500** | 0,000 | **0,500** | 0,000 |
-| Explicación (21) | **0,714** | 0,286 | 0,571 | 0,286 |
+| Explicación (21) | **0,762** | 0,286 | 0,619 | 0,286 |
 | Aclaración cuando faltan datos (5) | **0,800** | 0,600 | 0,400 | 0,400 |
 | Hechos conceptuales (2) | **1,000** | 0,000 | **1,000** | 0,000 |
 | **Éxito de principio a fin (40)** | **0,750** | 0,150 | 0,650 | 0,125 |
-| Tiempo medio por caso | 6,9 s | 5,9 s | 6,7 s | 4,9 s |
+| Tiempo medio por caso | 6,7 s | 5,9 s | 6,6 s | 4,9 s |
 
 **Por categoría** (éxito de principio a fin, en número de casos):
 
@@ -260,7 +260,7 @@ Quedan 10 fallos, todos atribuibles al modelo:
 
 | Caso | Categoría | Qué hace |
 |---|---|---|
-| P2-005 | Lenguaje natural | Pone a la única persona del caso dos veces en `persons`. La validación lo rechaza (`duplicate person ids`) y el modelo no corrige la llamada: le pide al usuario que corrija el id. Al probar la API vimos que pasa con casi todas las personas que viven solas, así que `calcular_imv` ahora se queda con una copia cuando los datos son idénticos. Repetida con ese cambio, esta misma llamada da el importe correcto (383,60 €). La tabla es anterior al cambio |
+| P2-005 | Lenguaje natural | Pone a la única persona del caso dos veces en `persons`, con los mismos datos. `calcular_imv` se queda con una copia y el usuario recibe el importe correcto (383,60 €) con la explicación. Cuenta como fallo porque la métrica compara la llamada tal como la escribe el modelo, y en ella la persona sigue repetida |
 | P2-008 | Lenguaje natural | Importes correctos, pero se inventa una fecha de independencia que el usuario no dio |
 | P2-009 | Lenguaje natural | Da el IMV y el total, pero en lugar de «CAPI 0,00 €» escribe «el CAPI no se aplica» |
 | P2-010 | Lenguaje natural | Da bien los tres importes (IMV 0, CAPI 57,50), pero no explica por qué no hay IMV |
@@ -275,14 +275,15 @@ Quedan 10 fallos, todos atribuibles al modelo:
 
 - **Cuando le falta información, la rellena él:** el umbral de P2-032 y la fecha de P2-008.
 - **Se salta pasos que conoce** (P2-031, P2-034).
-- **Ante un error de validación pide ayuda en lugar de corregirse** (P2-005).
+- **Repite a la persona de un hogar unipersonal** (P2-005). Antes de normalizar el caso, el
+  modelo no se recuperaba del error de validación: pedía al usuario que corrigiera el id.
 - **Las explicaciones se quedan cortas en las denegaciones** (P2-010, P2-015).
 
 ## Base frente al LoRA de la fase 1
 
 El LoRA de GRPO elige la herramienta igual o mejor que el modelo base (0,975 frente a 0,950),
-pero completa menos flujos: varios pasos 0,50 frente a 0,67, importes 0,62 frente a 0,81 y
-explicaciones 0,57 frente a 0,71. En sus fallos se reconoce el entrenamiento de la fase 1,
+pero completa menos flujos: varios pasos 0,50 frente a 0,67, importes 0,67 frente a 0,86 y
+explicaciones 0,62 frente a 0,76. En sus fallos se reconoce el entrenamiento de la fase 1,
 que pedía un único número dentro de `<answer>`:
 
 - **Da un solo número.** En P2-009 da solo el IMV (316,93 €), sin los importes de CAPI y

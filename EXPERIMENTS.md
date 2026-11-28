@@ -296,5 +296,12 @@ modelo real, en la DGX.
   el contrato: si una persona aparece repetida con datos idénticos, `IMVCase` se queda con una
   copia. El mismo id con datos distintos sigue siendo un error.
 - **Repetida con el cambio, la llamada original de P2-005 da 383,60 €, el importe correcto.**
-- **Falta repetir `tool_use.compare`** para actualizar las tablas, que son anteriores a este
-  cambio.
+- **Repetimos `tool_use.compare` con los dos cerebros.** El único caso que cambia es P2-005:
+  el modelo sigue repitiendo a la persona, pero ahora el cálculo se hace y la respuesta da los
+  tres importes correctos.
+  - **Base:** importes de 0,810 a 0,857 y explicación de 0,714 a 0,762.
+  - **GRPO:** importes de 0,619 a 0,667 y explicación de 0,571 a 0,619.
+  - **El éxito de principio a fin no cambia** (0,750 y 0,650): la métrica de argumentos
+    compara la llamada tal como la escribe el modelo, que sigue llevando la persona repetida.
+    Lo dejamos así a propósito: el error es del modelo, y lo que hemos arreglado es el
+    resultado que recibe el usuario.
