@@ -1,0 +1,107 @@
+{
+  "recursive:800:100": {
+    "chunks": {
+      "n_chunks": 1096,
+      "mean_chars": 558.8549270072992,
+      "min_chars": 1,
+      "max_chars": 800
+    },
+    "evidence_split_by_boundary": 0,
+    "scores": {
+      "bm25": {
+        "recall@1": 0.18,
+        "recall@3": 0.29,
+        "recall@5": 0.43,
+        "recall@10": 0.5,
+        "mrr": 0.2801744264507422,
+        "n_questions": 50
+      },
+      "dense": {
+        "recall@1": 0.29,
+        "recall@3": 0.57,
+        "recall@5": 0.7,
+        "recall@10": 0.74,
+        "mrr": 0.4616190476190476,
+        "n_questions": 50
+      },
+      "hybrid": {
+        "recall@1": 0.31,
+        "recall@3": 0.62,
+        "recall@5": 0.7,
+        "recall@10": 0.8,
+        "mrr": 0.47977777777777775,
+        "n_questions": 50
+      }
+    }
+  },
+  "recursive:1200:150": {
+    "chunks": {
+      "n_chunks": 707,
+      "mean_chars": 867.961810466761,
+      "min_chars": 63,
+      "max_chars": 1200
+    },
+    "evidence_split_by_boundary": 0,
+    "scores": {
+      "bm25": {
+        "recall@1": 0.2,
+        "recall@3": 0.35,
+        "recall@5": 0.47,
+        "recall@10": 0.53,
+        "mrr": 0.3136830844594003,
+        "n_questions": 50
+      },
+      "dense": {
+        "recall@1": 0.3,
+        "recall@3": 0.6,
+        "recall@5": 0.64,
+        "recall@10": 0.76,
+        "mrr": 0.46437957304133776,
+        "n_questions": 50
+      },
+      "hybrid": {
+        "recall@1": 0.31,
+        "recall@3": 0.59,
+        "recall@5": 0.68,
+        "recall@10": 0.74,
+        "mrr": 0.4717316017316017,
+        "n_questions": 50
+      }
+    }
+  },
+  "semantic:0.65:1000": {
+    "chunks": {
+      "n_chunks": 1344,
+      "mean_chars": 449.5721726190476,
+      "min_chars": 25,
+      "max_chars": 1207
+    },
+    "evidence_split_by_boundary": 0,
+    "scores": {
+      "bm25": {
+        "recall@1": 0.2,
+        "recall@3": 0.33,
+        "recall@5": 0.39,
+        "recall@10": 0.53,
+        "mrr": 0.292735171261487,
+        "n_questions": 50
+      },
+      "dense": {
+        "recall@1": 0.26,
+        "recall@3": 0.53,
+        "recall@5": 0.61,
+        "recall@10": 0.78,
+        "mrr": 0.4247554112554113,
+        "n_questions": 50
+      },
+      "hybrid": {
+        "recall@1": 0.27,
+        "recall@3": 0.49,
+        "recall@5": 0.67,
+        "recall@10": 0.76,
+        "mrr": 0.4320001469119116,
+        "n_questions": 50
+      }
+    }
+  }
+}

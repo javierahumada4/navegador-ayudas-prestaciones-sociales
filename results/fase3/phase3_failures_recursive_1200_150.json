@@ -1,0 +1,555 @@
+{
+  "k": 5,
+  "questions": [
+    {
+      "id": "g01",
+      "question": "¿Qué es eso del ingreso mínimo vital y para quién es?",
+      "category": "definicion",
+      "style": "coloquial",
+      "first_relevant_rank": {
+        "bm25": null,
+        "dense": 1,
+        "hybrid": 1
+      }
+    },
+    {
+      "id": "g02",
+      "question": "Tengo 21 años y vivo por mi cuenta, ¿puedo pedir yo el IMV?",
+      "category": "requisitos",
+      "style": "coloquial",
+      "first_relevant_rank": {
+        "bm25": 4,
+        "dense": 1,
+        "hybrid": 2
+      }
+    },
+    {
+      "id": "g03",
+      "question": "¿Qué se considera una unidad de convivencia a efectos del ingreso mínimo vital?",
+      "category": "convivencia",
+      "style": "formal",
+      "first_relevant_rank": {
+        "bm25": 19,
+        "dense": null,
+        "hybrid": null
+      }
+    },
+    {
+      "id": "g04",
+      "question": "Paso temporadas en casa de mis padres y en la de mi pareja, ¿puedo estar incluido en las dos solicitudes?",
+      "category": "convivencia",
+      "style": "coloquial",
+      "first_relevant_rank": {
+        "bm25": null,
+        "dense": 9,
+        "hybrid": 15
+      }
+    },
+    {
+      "id": "g05",
+      "question": "¿Cuánto tiempo de residencia previa en España se exige para solicitar el IMV?",
+      "category": "requisitos",
+      "style": "formal",
+      "first_relevant_rank": {
+        "bm25": 1,
+        "dense": 2,
+        "hybrid": 1
+      }
+    },
+    {
+      "id": "g06",
+      "question": "Tengo 27 años y vivo solo: ¿qué tengo que demostrar sobre mi independencia para pedir el IMV?",
+      "category": "requisitos",
+      "style": "coloquial",
+      "first_relevant_rank": {
+        "bm25": null,
+        "dense": 7,
+        "hybrid": 9
+      }
+    },
+    {
+      "id": "g07",
+      "question": "¿Cuántos meses tiene que llevar constituida la unidad de convivencia antes de presentar la solicitud?",
+      "category": "convivencia",
+      "style": "formal",
+      "first_relevant_rank": {
+        "bm25": 1,
+        "dense": 1,
+        "hybrid": 1
+      }
+    },
+    {
+      "id": "g08",
+      "question": "¿Cuándo se considera que una familia carece de recursos suficientes según sus ingresos?",
+      "category": "economico",
+      "style": "formal",
+      "first_relevant_rank": {
+        "bm25": 1,
+        "dense": 1,
+        "hybrid": 1
+      }
+    },
+    {
+      "id": "g09",
+      "question": "¿Qué ocurre si uno de los miembros de la unidad de convivencia es administrador de una sociedad mercantil?",
+      "category": "economico",
+      "style": "formal",
+      "first_relevant_rank": {
+        "bm25": 1,
+        "dense": 6,
+        "hybrid": 1
+      }
+    },
+    {
+      "id": "g10",
+      "question": "¿Puedo trabajar y seguir cobrando el ingreso mínimo vital?",
+      "category": "incentivo_empleo",
+      "style": "coloquial",
+      "first_relevant_rank": {
+        "bm25": null,
+        "dense": 3,
+        "hybrid": 5
+      }
+    },
+    {
+      "id": "g11",
+      "question": "El año pasado ganábamos demasiado pero este año hemos perdido ingresos. ¿Podemos pedir el IMV igualmente?",
+      "category": "economico",
+      "style": "coloquial",
+      "first_relevant_rank": {
+        "bm25": 16,
+        "dense": 15,
+        "hybrid": null
+      }
+    },
+    {
+      "id": "g12",
+      "question": "¿Cómo se calcula la cuantía mensual de la prestación?",
+      "category": "cuantia",
+      "style": "formal",
+      "first_relevant_rank": {
+        "bm25": 4,
+        "dense": 2,
+        "hybrid": 2
+      }
+    },
+    {
+      "id": "g13",
+      "question": "¿Cuánto aumenta la renta garantizada por cada miembro adicional de la unidad de convivencia y cuál es el tope?",
+      "category": "cuantia",
+      "style": "formal",
+      "first_relevant_rank": {
+        "bm25": 5,
+        "dense": 1,
+        "hybrid": 1
+      }
+    },
+    {
+      "id": "g14",
+      "question": "¿Cuál es la renta garantizada mensual en 2026 para un beneficiario individual?",
+      "category": "cuantia",
+      "style": "formal",
+      "first_relevant_rank": {
+        "bm25": 2,
+        "dense": 1,
+        "hybrid": 1
+      }
+    },
+    {
+      "id": "g15",
+      "question": "¿Qué complemento se añade si hay en casa alguien con una discapacidad del 65 % o más?",
+      "category": "cuantia",
+      "style": "coloquial",
+      "first_relevant_rank": {
+        "bm25": 2,
+        "dense": 1,
+        "hybrid": 2
+      }
+    },
+    {
+      "id": "g16",
+      "question": "¿Qué se entiende por unidad de convivencia monoparental?",
+      "category": "convivencia",
+      "style": "formal",
+      "first_relevant_rank": {
+        "bm25": 1,
+        "dense": 3,
+        "hybrid": 1
+      }
+    },
+    {
+      "id": "g17",
+      "question": "¿Cuántos euros al mes recibe el complemento de ayuda para la infancia por un menor de tres años en 2026?",
+      "category": "capi",
+      "style": "formal",
+      "first_relevant_rank": {
+        "bm25": 2,
+        "dense": 1,
+        "hybrid": 1
+      }
+    },
+    {
+      "id": "g18",
+      "question": "Según el texto de la ley, ¿qué importe tiene el complemento de ayuda para la infancia para menores de tres años?",
+      "category": "capi",
+      "style": "formal",
+      "first_relevant_rank": {
+        "bm25": 3,
+        "dense": 5,
+        "hybrid": 4
+      }
+    },
+    {
+      "id": "g19",
+      "question": "¿Qué límites de ingresos y patrimonio hay que cumplir para tener derecho al CAPI?",
+      "category": "capi",
+      "style": "formal",
+      "first_relevant_rank": {
+        "bm25": 1,
+        "dense": 3,
+        "hybrid": 1
+      }
+    },
+    {
+      "id": "g20",
+      "question": "¿Cuál es el límite de patrimonio neto para una persona que vive sola en 2026?",
+      "category": "economico",
+      "style": "formal",
+      "first_relevant_rank": {
+        "bm25": null,
+        "dense": 2,
+        "hybrid": 3
+      }
+    },
+    {
+      "id": "g21",
+      "question": "¿Cuál es el máximo de activos no societarios que puede tener un adulto solo?",
+      "category": "economico",
+      "style": "formal",
+      "first_relevant_rank": {
+        "bm25": 4,
+        "dense": 1,
+        "hybrid": 2
+      }
+    },
+    {
+      "id": "g22",
+      "question": "¿Qué escala de incremento se aplica al límite de patrimonio de una unidad de dos adultos y dos menores?",
+      "category": "economico",
+      "style": "formal",
+      "first_relevant_rank": {
+        "bm25": 1,
+        "dense": 1,
+        "hybrid": 1
+      }
+    },
+    {
+      "id": "g23",
+      "question": "¿Dónde tengo que pedir el IMV?",
+      "category": "procedimiento",
+      "style": "coloquial",
+      "first_relevant_rank": {
+        "bm25": null,
+        "dense": null,
+        "hybrid": null
+      }
+    },
+    {
+      "id": "g24",
+      "question": "Pedí el IMV hace meses y no me contestan, ¿cuánto tiempo tienen para resolver?",
+      "category": "procedimiento",
+      "style": "coloquial",
+      "first_relevant_rank": {
+        "bm25": null,
+        "dense": 2,
+        "hybrid": 3
+      }
+    },
+    {
+      "id": "g25",
+      "question": "Si presento hoy la solicitud, ¿desde cuándo cobraría la prestación?",
+      "category": "procedimiento",
+      "style": "coloquial",
+      "first_relevant_rank": {
+        "bm25": null,
+        "dense": 6,
+        "hybrid": 8
+      }
+    },
+    {
+      "id": "g26",
+      "question": "Ha cambiado la situación en casa, ¿cuánto tiempo tengo para avisar a la Seguridad Social?",
+      "category": "obligaciones",
+      "style": "coloquial",
+      "first_relevant_rank": {
+        "bm25": 11,
+        "dense": null,
+        "hybrid": 18
+      }
+    },
+    {
+      "id": "g27",
+      "question": "¿Cuántos días puedo estar fuera de España sin que se vea afectada mi residencia habitual?",
+      "category": "requisitos",
+      "style": "coloquial",
+      "first_relevant_rank": {
+        "bm25": 2,
+        "dense": 2,
+        "hybrid": 2
+      }
+    },
+    {
+      "id": "g28",
+      "question": "¿Por qué motivos me pueden dejar de pagar el IMV de forma temporal?",
+      "category": "procedimiento",
+      "style": "coloquial",
+      "first_relevant_rank": {
+        "bm25": 3,
+        "dense": 3,
+        "hybrid": 3
+      }
+    },
+    {
+      "id": "g29",
+      "question": "¿Qué pasa con el derecho si la suspensión se alarga?",
+      "category": "procedimiento",
+      "style": "coloquial",
+      "first_relevant_rank": {
+        "bm25": 1,
+        "dense": 1,
+        "hybrid": 1
+      }
+    },
+    {
+      "id": "g30",
+      "question": "¿Cómo se sanciona una infracción grave?",
+      "category": "sanciones",
+      "style": "formal",
+      "first_relevant_rank": {
+        "bm25": null,
+        "dense": 1,
+        "hybrid": 1
+      }
+    },
+    {
+      "id": "g31",
+      "question": "¿Qué sanción corresponde a una infracción leve?",
+      "category": "sanciones",
+      "style": "formal",
+      "first_relevant_rank": {
+        "bm25": null,
+        "dense": 2,
+        "hybrid": 5
+      }
+    },
+    {
+      "id": "g32",
+      "question": "Si me voy al extranjero más de 90 días sin avisar, ¿es una infracción y qué consecuencias tiene para volver a pedir la prestación?",
+      "category": "sanciones",
+      "style": "coloquial",
+      "first_relevant_rank": {
+        "bm25": 3,
+        "dense": 2,
+        "hybrid": 1
+      }
+    },
+    {
+      "id": "g33",
+      "question": "¿Qué organismo reconoce y controla la prestación del ingreso mínimo vital?",
+      "category": "procedimiento",
+      "style": "formal",
+      "first_relevant_rank": {
+        "bm25": 18,
+        "dense": null,
+        "hybrid": null
+      }
+    },
+    {
+      "id": "g34",
+      "question": "¿Cuántas vocalías tiene la Comisión de seguimiento del ingreso mínimo vital?",
+      "category": "organos",
+      "style": "formal",
+      "first_relevant_rank": {
+        "bm25": 15,
+        "dense": null,
+        "hybrid": null
+      }
+    },
+    {
+      "id": "g35",
+      "question": "¿Cuántas vocalías tiene el Consejo consultivo del ingreso mínimo vital?",
+      "category": "organos",
+      "style": "formal",
+      "first_relevant_rank": {
+        "bm25": 8,
+        "dense": 11,
+        "hybrid": 8
+      }
+    },
+    {
+      "id": "g36",
+      "question": "¿Qué entidades pueden inscribirse en el Registro de Mediadores Sociales del IMV?",
+      "category": "registro_mediadores",
+      "style": "formal",
+      "first_relevant_rank": {
+        "bm25": 2,
+        "dense": 3,
+        "hybrid": 2
+      }
+    },
+    {
+      "id": "g37",
+      "question": "¿Cuántos años de experiencia se exigen a una entidad para ser mediador social del IMV?",
+      "category": "registro_mediadores",
+      "style": "formal",
+      "first_relevant_rank": {
+        "bm25": 5,
+        "dense": 8,
+        "hybrid": 3
+      }
+    },
+    {
+      "id": "g38",
+      "question": "¿Cuánto dura la inscripción en el Registro de Mediadores Sociales y se puede renovar?",
+      "category": "registro_mediadores",
+      "style": "formal",
+      "first_relevant_rank": {
+        "bm25": 9,
+        "dense": 2,
+        "hybrid": 3
+      }
+    },
+    {
+      "id": "g39",
+      "question": "Tenemos dos hijos y nos dicen que por poco no nos toca el IMV, ¿podemos cobrar al menos la ayuda por los niños?",
+      "category": "capi",
+      "style": "coloquial",
+      "first_relevant_rank": {
+        "bm25": null,
+        "dense": 9,
+        "hybrid": 11
+      }
+    },
+    {
+      "id": "g40",
+      "question": "¿Cómo se determina el importe de renta exenta en el incentivo al empleo?",
+      "category": "incentivo_empleo",
+      "style": "formal",
+      "first_relevant_rank": {
+        "bm25": 1,
+        "dense": 1,
+        "hybrid": 1
+      }
+    },
+    {
+      "id": "g41",
+      "question": "Si me pagan de más por datos fiscales provisionales, ¿pueden descontármelo de la prestación sin abrir un expediente?",
+      "category": "incentivo_empleo",
+      "style": "coloquial",
+      "first_relevant_rank": {
+        "bm25": null,
+        "dense": null,
+        "hybrid": null
+      }
+    },
+    {
+      "id": "g42",
+      "question": "Mi hijo cumple 18 años a mitad de año: ¿hasta cuándo seguiré cobrando el complemento de ayuda para la infancia?",
+      "category": "capi",
+      "style": "coloquial",
+      "first_relevant_rank": {
+        "bm25": 7,
+        "dense": 1,
+        "hybrid": 2
+      }
+    },
+    {
+      "id": "g43",
+      "question": "¿Es compatible el ingreso mínimo vital con la asignación por hijo a cargo?",
+      "category": "capi",
+      "style": "formal",
+      "first_relevant_rank": {
+        "bm25": 13,
+        "dense": 17,
+        "hybrid": 14
+      }
+    },
+    {
+      "id": "g44",
+      "question": "¿Qué papel necesito para demostrar dónde vivo?",
+      "category": "acreditacion",
+      "style": "coloquial",
+      "first_relevant_rank": {
+        "bm25": null,
+        "dense": 2,
+        "hybrid": 2
+      }
+    },
+    {
+      "id": "g45",
+      "question": "Mi hijo tiene reconocida una discapacidad del 70 %, ¿qué documento tengo que presentar?",
+      "category": "acreditacion",
+      "style": "coloquial",
+      "first_relevant_rank": {
+        "bm25": null,
+        "dense": 4,
+        "hybrid": 5
+      }
+    },
+    {
+      "id": "g46",
+      "question": "¿Puedo empezar el trámite del IMV en los servicios sociales de mi ayuntamiento o de mi comunidad?",
+      "category": "procedimiento",
+      "style": "coloquial",
+      "first_relevant_rank": {
+        "bm25": null,
+        "dense": 16,
+        "hybrid": null
+      }
+    },
+    {
+      "id": "g47",
+      "question": "¿Qué límites de renta y patrimonio se aplican a quien solicita el IMV por una vulnerabilidad sobrevenida durante el año en curso?",
+      "category": "economico",
+      "style": "formal",
+      "first_relevant_rank": {
+        "bm25": null,
+        "dense": null,
+        "hybrid": null
+      }
+    },
+    {
+      "id": "g48",
+      "question": "Nos hemos separado pero seguimos viviendo en el mismo piso: ¿puedo pedir el IMV como unidad independiente y por cuánto tiempo?",
+      "category": "convivencia",
+      "style": "coloquial",
+      "first_relevant_rank": {
+        "bm25": 4,
+        "dense": null,
+        "hybrid": 11
+      }
+    },
+    {
+      "id": "g49",
+      "question": "Tengo un piso alquilado, ¿cómo cuentan esos ingresos para el IMV?",
+      "category": "economico",
+      "style": "coloquial",
+      "first_relevant_rank": {
+        "bm25": null,
+        "dense": 2,
+        "hybrid": 3
+      }
+    },
+    {
+      "id": "g50",
+      "question": "¿La pensión de alimentos de mis hijos cuenta como ingreso si el otro progenitor no me la paga?",
+      "category": "economico",
+      "style": "coloquial",
+      "first_relevant_rank": {
+        "bm25": 1,
+        "dense": 1,
+        "hybrid": 1
+      }
+    }
+  ]
+}
