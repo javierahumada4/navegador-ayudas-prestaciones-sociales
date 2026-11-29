@@ -10,7 +10,8 @@ que se apoya, y un agente combina todo eso para resolver peticiones de varios pa
 Es la práctica final de Modelos Generativos Profundos (Máster en Inteligencia Artificial,
 ICAI, 2026-2027). Está construida sobre la plantilla ARCA. El enunciado está en
 [`docs/enunciado.pdf`](docs/enunciado.pdf), y la propuesta de tema aprobada en
-[`docs/propuesta.md`](docs/propuesta.md).
+[`docs/propuesta.md`](docs/propuesta.md). El informe técnico, con el cuaderno de experimentos
+como anexo, está en [`docs/informe.pdf`](docs/informe.pdf).
 
 > Las cuantías son una **simulación orientativa** sobre casos normalizados, no una resolución
 > de la Seguridad Social.
@@ -143,7 +144,7 @@ results/
   fase3/             Troceado, λ, calibración, fallos y respuestas de la fase 3
   fase4/             Banco por cerebro, agente de código, ablaciones y memoria de la fase 4
 tests/               Tests sin GPU de motor, generador, recompensas, paso GRPO, herramientas, RAG y agente
-docs/                Enunciado, rúbrica, guías de la plantilla y nuestra propuesta
+docs/                Enunciado, rúbrica, guías de la plantilla, propuesta e informe técnico
 ```
 
 ## Puesta en marcha
