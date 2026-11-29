@@ -106,8 +106,17 @@ agente de código. En la revisión:
 - se reescribieron como las haría un usuario diez preguntas que copiaban la ley;
 - se añadió una pregunta sobre cómo se combinan IMV y CAPI.
 
-El detalle está en `EXPERIMENTS.md`. Ninguna persona del equipo ha escrito ni validado las
-preguntas.
+El 29 de noviembre de 2026, Javier Ahumada, Javier Escobar y Marcos Garrido revisaron una a
+una las 58 preguntas con tres criterios:
+1. ¿la haría así un usuario?;
+2. ¿la evidencia contiene la respuesta?;
+3. ¿tiene una sola respuesta clara?
+
+Validaron 56. En las otras dos, g09 y g11, la evidencia no contenía la respuesta, y se cambió:
+- **g09** ahora incluye la consecuencia, que es la exclusión del IMV;
+- **g11** ahora incluye la condición de vulnerabilidad sobrevenida durante el año.
+
+El detalle está en `EXPERIMENTS.md`.
 
 ## Resultados
 

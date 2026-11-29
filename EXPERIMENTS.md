@@ -416,8 +416,7 @@ de «no lo sé» se eligieron con el conjunto anterior, conviene repetir tambié
 
 **Qué concluimos.** Esperamos que las cifras bajen algo, sobre todo las de BM25, porque las
 preguntas reescritas ya no comparten vocabulario con la ley. Eso es lo que queríamos: el
-conjunto anterior las inflaba. El conjunto sigue sin haberlo escrito una persona del equipo.
-Si alguien lo lee y lo valida, hay que dejarlo anotado aquí.
+conjunto anterior las inflaba. El equipo validó después el conjunto (entrada del 2026-11-29).
 
 ---
 
@@ -485,3 +484,33 @@ fragmentos.
   un fragmento que dice lo mismo con otras palabras, pero no es el anotado.
 - **No hemos ejecutado las ablaciones** de la instrucción de la consulta ni del tokenizador de
   BM25.
+
+---
+
+### 2026-11-29 · Fase 3 · Validación del conjunto dorado por el equipo
+
+**Qué queríamos saber.** Si las preguntas y sus evidencias aguantan la lectura de una persona.
+Hasta ahora solo las habían escrito y revisado agentes de código.
+
+**Qué hicimos.** Javier Ahumada, Javier Escobar y Marcos Garrido revisaron una a una las 50
+preguntas con respuesta y las 8 sin respuesta, con una hoja de revisión. En cada una
+comprobaron tres cosas:
+1. que un usuario la haría así;
+2. que la evidencia contiene la respuesta;
+3. que tiene una sola respuesta clara.
+
+**Qué pasó.** Validaron 56 de 58 y no quitaron ninguna. En g09 y g11, la evidencia no
+contenía la respuesta:
+- **g09** preguntaba qué pasa si un miembro administra una sociedad, pero la evidencia solo
+  describía la condición. Ahora incluye la consecuencia, «quedarán excluidos del acceso al
+  ingreso mínimo vital», tanto en la ley como en la página de la Seguridad Social.
+- **g11** preguntaba si se puede pedir el IMV cuando el año anterior se ganaba demasiado, pero
+  la evidencia solo daba el plazo de solicitud. Ahora incluye la condición: «Cuando no se reúna
+  el requisito de vulnerabilidad económica en el ejercicio anterior».
+
+`rag.gold audit` sigue resolviendo las 50 preguntas a fragmentos.
+
+**Qué concluimos.** El conjunto queda validado por el equipo. Como cambian dos evidencias, hay
+que repetir en la DGX las medidas de recuperación (troceado, λ y fallos). Aprovechamos esa
+ejecución para lanzar las ablaciones de la instrucción de la consulta y del tokenizador de
+BM25.
