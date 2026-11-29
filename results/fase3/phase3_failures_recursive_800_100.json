@@ -41,8 +41,8 @@
       "style": "coloquial",
       "first_relevant_rank": {
         "bm25": null,
-        "dense": 5,
-        "hybrid": 5
+        "dense": null,
+        "hybrid": null
       }
     },
     {
@@ -52,8 +52,8 @@
       "style": "formal",
       "first_relevant_rank": {
         "bm25": 1,
-        "dense": 4,
-        "hybrid": 4
+        "dense": 3,
+        "hybrid": 3
       }
     },
     {
@@ -63,8 +63,8 @@
       "style": "coloquial",
       "first_relevant_rank": {
         "bm25": null,
-        "dense": 3,
-        "hybrid": 3
+        "dense": 1,
+        "hybrid": 1
       }
     },
     {
@@ -85,8 +85,8 @@
       "style": "formal",
       "first_relevant_rank": {
         "bm25": 6,
-        "dense": 4,
-        "hybrid": 3
+        "dense": 1,
+        "hybrid": 1
       }
     },
     {
@@ -96,8 +96,8 @@
       "style": "formal",
       "first_relevant_rank": {
         "bm25": 2,
-        "dense": null,
-        "hybrid": 19
+        "dense": 5,
+        "hybrid": 3
       }
     },
     {
@@ -107,8 +107,8 @@
       "style": "coloquial",
       "first_relevant_rank": {
         "bm25": null,
-        "dense": 4,
-        "hybrid": 5
+        "dense": 1,
+        "hybrid": 1
       }
     },
     {
@@ -118,8 +118,8 @@
       "style": "coloquial",
       "first_relevant_rank": {
         "bm25": 1,
-        "dense": null,
-        "hybrid": 11
+        "dense": 7,
+        "hybrid": 7
       }
     },
     {
@@ -129,8 +129,8 @@
       "style": "formal",
       "first_relevant_rank": {
         "bm25": 16,
-        "dense": 4,
-        "hybrid": 4
+        "dense": 1,
+        "hybrid": 1
       }
     },
     {
@@ -141,7 +141,7 @@
       "first_relevant_rank": {
         "bm25": 4,
         "dense": 1,
-        "hybrid": 1
+        "hybrid": 2
       }
     },
     {
@@ -162,8 +162,8 @@
       "style": "coloquial",
       "first_relevant_rank": {
         "bm25": null,
-        "dense": 2,
-        "hybrid": 2
+        "dense": 1,
+        "hybrid": 1
       }
     },
     {
@@ -173,7 +173,7 @@
       "style": "formal",
       "first_relevant_rank": {
         "bm25": 4,
-        "dense": 2,
+        "dense": 1,
         "hybrid": 1
       }
     },
@@ -185,7 +185,7 @@
       "first_relevant_rank": {
         "bm25": 1,
         "dense": 3,
-        "hybrid": 2
+        "hybrid": 3
       }
     },
     {
@@ -206,8 +206,8 @@
       "style": "formal",
       "first_relevant_rank": {
         "bm25": 5,
-        "dense": 12,
-        "hybrid": 12
+        "dense": 11,
+        "hybrid": 11
       }
     },
     {
@@ -217,8 +217,8 @@
       "style": "formal",
       "first_relevant_rank": {
         "bm25": 19,
-        "dense": 3,
-        "hybrid": 3
+        "dense": 8,
+        "hybrid": 7
       }
     },
     {
@@ -272,8 +272,8 @@
       "style": "coloquial",
       "first_relevant_rank": {
         "bm25": null,
-        "dense": 2,
-        "hybrid": 2
+        "dense": 1,
+        "hybrid": 1
       }
     },
     {
@@ -284,7 +284,7 @@
       "first_relevant_rank": {
         "bm25": 6,
         "dense": null,
-        "hybrid": null
+        "hybrid": 19
       }
     },
     {
@@ -306,7 +306,7 @@
       "first_relevant_rank": {
         "bm25": 6,
         "dense": 3,
-        "hybrid": 2
+        "hybrid": 3
       }
     },
     {
@@ -316,8 +316,8 @@
       "style": "coloquial",
       "first_relevant_rank": {
         "bm25": 1,
-        "dense": 2,
-        "hybrid": 2
+        "dense": 3,
+        "hybrid": 3
       }
     },
     {
@@ -339,7 +339,7 @@
       "first_relevant_rank": {
         "bm25": null,
         "dense": 2,
-        "hybrid": 2
+        "hybrid": 4
       }
     },
     {
@@ -349,7 +349,7 @@
       "style": "coloquial",
       "first_relevant_rank": {
         "bm25": 3,
-        "dense": 1,
+        "dense": 2,
         "hybrid": 1
       }
     },
@@ -382,8 +382,8 @@
       "style": "formal",
       "first_relevant_rank": {
         "bm25": 20,
-        "dense": 14,
-        "hybrid": 14
+        "dense": null,
+        "hybrid": null
       }
     },
     {
@@ -393,8 +393,8 @@
       "style": "formal",
       "first_relevant_rank": {
         "bm25": 1,
-        "dense": 2,
-        "hybrid": 1
+        "dense": 5,
+        "hybrid": 2
       }
     },
     {
@@ -404,8 +404,8 @@
       "style": "formal",
       "first_relevant_rank": {
         "bm25": 4,
-        "dense": 4,
-        "hybrid": 4
+        "dense": 8,
+        "hybrid": 7
       }
     },
     {
@@ -415,8 +415,8 @@
       "style": "formal",
       "first_relevant_rank": {
         "bm25": 5,
-        "dense": 1,
-        "hybrid": 1
+        "dense": 3,
+        "hybrid": 3
       }
     },
     {
@@ -426,8 +426,8 @@
       "style": "coloquial",
       "first_relevant_rank": {
         "bm25": null,
-        "dense": 7,
-        "hybrid": 7
+        "dense": 4,
+        "hybrid": 4
       }
     },
     {
@@ -448,8 +448,8 @@
       "style": "coloquial",
       "first_relevant_rank": {
         "bm25": null,
-        "dense": null,
-        "hybrid": null
+        "dense": 3,
+        "hybrid": 3
       }
     },
     {
@@ -481,8 +481,8 @@
       "style": "coloquial",
       "first_relevant_rank": {
         "bm25": null,
-        "dense": 1,
-        "hybrid": 1
+        "dense": 13,
+        "hybrid": 15
       }
     },
     {
@@ -503,7 +503,7 @@
       "style": "coloquial",
       "first_relevant_rank": {
         "bm25": null,
-        "dense": 18,
+        "dense": null,
         "hybrid": null
       }
     },
@@ -525,8 +525,8 @@
       "style": "coloquial",
       "first_relevant_rank": {
         "bm25": 3,
-        "dense": 9,
-        "hybrid": 9
+        "dense": 3,
+        "hybrid": 2
       }
     },
     {
@@ -536,8 +536,8 @@
       "style": "coloquial",
       "first_relevant_rank": {
         "bm25": null,
-        "dense": 2,
-        "hybrid": 2
+        "dense": 10,
+        "hybrid": 10
       }
     },
     {

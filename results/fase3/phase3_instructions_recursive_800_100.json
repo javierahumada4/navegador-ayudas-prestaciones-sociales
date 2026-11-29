@@ -8,7 +8,7 @@
     "mrr": 0.5185074370074371,
     "n_questions": 50
   },
-  "default": {
+  "user-question-en": {
     "instruction": "Given a user question, retrieve the passages from the knowledge base that answer it.",
     "recall@1": 0.29,
     "recall@3": 0.57,

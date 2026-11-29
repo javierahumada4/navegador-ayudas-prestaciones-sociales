@@ -17,19 +17,19 @@
         "n_questions": 50
       },
       "dense": {
-        "recall@1": 0.29,
-        "recall@3": 0.57,
-        "recall@5": 0.7,
-        "recall@10": 0.74,
-        "mrr": 0.4616190476190476,
+        "recall@1": 0.38,
+        "recall@3": 0.61,
+        "recall@5": 0.68,
+        "recall@10": 0.76,
+        "mrr": 0.49954711954711956,
         "n_questions": 50
       },
       "hybrid": {
-        "recall@1": 0.31,
-        "recall@3": 0.62,
+        "recall@1": 0.39,
+        "recall@3": 0.64,
         "recall@5": 0.72,
-        "recall@10": 0.82,
-        "mrr": 0.4837777777777778,
+        "recall@10": 0.78,
+        "mrr": 0.5305555555555554,
         "n_questions": 50
       }
     }
@@ -52,19 +52,19 @@
         "n_questions": 50
       },
       "dense": {
-        "recall@1": 0.3,
-        "recall@3": 0.6,
-        "recall@5": 0.64,
-        "recall@10": 0.76,
-        "mrr": 0.46437957304133776,
+        "recall@1": 0.32,
+        "recall@3": 0.49,
+        "recall@5": 0.63,
+        "recall@10": 0.72,
+        "mrr": 0.4442724301841949,
         "n_questions": 50
       },
       "hybrid": {
-        "recall@1": 0.31,
-        "recall@3": 0.59,
-        "recall@5": 0.68,
-        "recall@10": 0.74,
-        "mrr": 0.4732700632700632,
+        "recall@1": 0.32,
+        "recall@3": 0.55,
+        "recall@5": 0.59,
+        "recall@10": 0.7,
+        "mrr": 0.45732611832611836,
         "n_questions": 50
       }
     }
@@ -87,19 +87,19 @@
         "n_questions": 50
       },
       "dense": {
-        "recall@1": 0.26,
-        "recall@3": 0.53,
-        "recall@5": 0.61,
-        "recall@10": 0.78,
-        "mrr": 0.4247554112554113,
+        "recall@1": 0.28,
+        "recall@3": 0.5,
+        "recall@5": 0.6,
+        "recall@10": 0.7,
+        "mrr": 0.42146775446775453,
         "n_questions": 50
       },
       "hybrid": {
-        "recall@1": 0.27,
-        "recall@3": 0.49,
-        "recall@5": 0.67,
-        "recall@10": 0.76,
-        "mrr": 0.4320001469119116,
+        "recall@1": 0.31,
+        "recall@3": 0.51,
+        "recall@5": 0.59,
+        "recall@10": 0.72,
+        "mrr": 0.4487118437118437,
         "n_questions": 50
       }
     }
