@@ -5,7 +5,7 @@ para la Infancia (CAPI)**. A partir de la descripción de un hogar, calcula la c
 que le correspondería en 2026, explica qué requisito falla cuando no hay derecho, busca otras
 convocatorias públicas en la Base de Datos Nacional de Subvenciones (BDNS) y guarda un informe
 para el usuario. También responde preguntas sobre la normativa citando los artículos en los
-que se apoya.
+que se apoya, y un agente combina todo eso para resolver peticiones de varios pasos.
 
 Es la práctica final de Modelos Generativos Profundos (Máster en Inteligencia Artificial,
 ICAI, 2026-2027). Está construida sobre la plantilla ARCA. El enunciado está en
@@ -22,7 +22,7 @@ ICAI, 2026-2027). Está construida sobre la plantilla ARCA. El enunciado está e
 | 1. Razonamiento | [`rlm/`](rlm/README.md) | `POST /reasoning` | Hecha: Qwen3-1.7B destilado de Qwen3-4B, SFT + GRPO |
 | 2. Herramientas | [`tool_use/`](tool_use/README.md) | `POST /tools` | Hecha: `calcular_imv`, `consultar_ayudas`, `guardar_informe` |
 | 3. Conocimiento | [`rag/`](rag/README.md) | `POST /rag` | Hecha: Ley 19/2021 y normativa del IMV, recuperación híbrida y respuestas con citas |
-| 4. Agente | `agent/` | `POST /agent` | Pendiente |
+| 4. Agente | [`agent/`](agent/README.md) | `POST /agent` | Hecha: bucle ReAct propio con las herramientas y el RAG, tres cerebros, memoria multi-turno y agente de código como contraste |
 
 ## Resultados principales
 
@@ -50,6 +50,17 @@ elegida: troceado recursivo 800/100, instrucción de consulta en español y λ =
 |---:|---:|---:|---:|---:|
 | 0,70 | 0,56 | 0,82 | 0,56 | 6 de 8 |
 
+**Fase 4.** Banco de 20 tareas que encadenan al menos dos herramientas, más 3 imposibles.
+Una tarea cuenta como resuelta si la respuesta es correcta y se llamaron todas las herramientas
+que pide.
+
+| Agente | Cerebro | Resueltas | Imposibles bien resueltos | Pasos | Tokens | Memoria (5 conversaciones) |
+|---|---|---:|---:|---:|---:|---:|
+| JSON | base | 0,20 | 1 de 3 | 3,2 | 15.345 | 3 de 5 |
+| JSON | LoRA GRPO de la fase 1 | **0,25** | **3 de 3** | 2,7 | 12.591 | **4 de 5** |
+| JSON | thinking | 0,10 | 2 de 3 | 2,7 | 14.543 | 3 de 5 |
+| Código (smolagents) | base | 0,10 | 0 de 3 | 4,9 | 36.949 | — |
+
 El análisis de cada resultado, con sus fallos, está en el README de cada fase. El registro
 fechado de lo que hemos probado está en [`EXPERIMENTS.md`](EXPERIMENTS.md).
 
@@ -67,12 +78,15 @@ tool_use/            Fase 2: herramientas, bucle de cinco pasos, banco y métric
 rag/                 Fase 3: corpus legal, troceado, BM25/denso/híbrido, respuestas con citas
   corpus/            Snapshot de la Ley 19/2021, reales decretos y página de la Seguridad Social
   gold/              Conjunto dorado de 50 preguntas y 8 sin respuesta
+agent/               Fase 4: bucle ReAct, tres cerebros, memoria, agente de código y visor de trazas
+  bench/             20 tareas encadenadas, 3 imposibles y 5 conversaciones de memoria
 api/                 FastAPI con los cuatro endpoints de la práctica
 results/
   rlm_final/         Datos, trazas, informes y curvas de la ejecución final de la fase 1
   fase2/             Salidas completas de la evaluación de la fase 2
   fase3/             Troceado, λ, calibración, fallos y respuestas de la fase 3
-tests/               Tests sin GPU de motor, generador, recompensas, paso GRPO, herramientas y RAG
+  fase4/             Banco por cerebro, agente de código, ablaciones y memoria de la fase 4
+tests/               Tests sin GPU de motor, generador, recompensas, paso GRPO, herramientas, RAG y agente
 docs/                Enunciado, rúbrica, guías de la plantilla y nuestra propuesta
 ```
 
@@ -84,8 +98,8 @@ Hace falta Python 3.11 y [`uv`](https://docs.astral.sh/uv/).
 git clone https://github.com/javierahumada4/navegador-ayudas-prestaciones-sociales.git
 cd navegador-ayudas-prestaciones-sociales
 cp .env.example .env
-uv sync --extra train --extra rag              # torch, transformers, TRL, PEFT y RAG
-uv run --extra train --extra rag pytest        # todos los tests; ninguno necesita GPU
+uv sync --extra train --extra rag --extra agent          # torch, transformers, TRL, PEFT, RAG y smolagents
+uv run --extra train --extra rag --extra agent pytest    # todos los tests; ninguno necesita GPU
 make test-logic                                # solo motor, generador, validación y recompensas
 ```
 
@@ -113,6 +127,7 @@ make rlm-from-zero    # fase 1: datos, destilación, SFT, GRPO, evaluación y cu
 uv run --extra train python -m tool_use.compare --brain base \
     --out reports/phase2_base.json   # fase 2: con y sin herramientas (~10 min)
 uv run --extra train --extra rag python -m rag.evaluate generation   # fase 3: respuestas (~10 min)
+uv run --extra train --extra rag --extra agent python -m agent.evaluate --brains base rlm thinking   # fase 4 (~30 min)
 ```
 
 ## Equipo
