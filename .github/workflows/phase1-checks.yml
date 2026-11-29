@@ -7,6 +7,7 @@ on:
   pull_request:
     paths:
       - 'rlm/**'
+      - 'rag/**'
       - 'tests/**'
       - '.github/workflows/phase1-checks.yml'
 
@@ -50,7 +51,8 @@ jobs:
       - name: Install test dependencies without GPU training
         run: |
           python -m pip install pytest fastapi httpx pydantic matplotlib \
-            datasets python-dotenv tqdm ruff uvicorn requests rich
+            datasets python-dotenv tqdm ruff uvicorn requests rich \
+            'rank-bm25>=0.2.2' 'langchain-text-splitters>=0.3'
       - name: Check trainer package APIs without downloading models
         run: |
           python -m pip install 'trl>=1.13,<2' 'peft>=0.18' 'transformers>=5,<6' 'accelerate>=1.5'

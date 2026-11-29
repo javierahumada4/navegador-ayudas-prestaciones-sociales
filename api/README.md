@@ -5,7 +5,7 @@ Una FastAPI con un endpoint por fase. Los contratos de entrada y salida están e
 se llama y la reutiliza en las siguientes.
 
 ```bash
-uv run arca-api          # http://localhost:8000/docs
+uv run --extra train --extra rag arca-api   # http://localhost:8000/docs
 docker compose up api
 ```
 
@@ -14,7 +14,7 @@ docker compose up api
 | `GET /health` | — | Listo | Estado de cada fase, equipo y dominio |
 | `POST /reasoning` | 1 | Listo | `rlm.inference.ReasoningModel`: Qwen3-1.7B con el LoRA GRPO final |
 | `POST /tools` | 2 | Listo | `tool_use.executor.ToolLoop` con `calcular_imv`, `consultar_ayudas` y `guardar_informe` |
-| `POST /rag` | 3 | Pendiente (`501`) | — |
+| `POST /rag` | 3 | Listo | `rag.generate.RagPipeline`: recuperación híbrida sobre la normativa del IMV y respuesta con citas |
 | `POST /agent` | 4 | Pendiente (`501`) | — |
 
 `/reasoning` recibe `question` y, opcionalmente, `expected_answer` y `max_new_tokens`. Devuelve:
@@ -29,6 +29,11 @@ docker compose up api
 `/tools` recibe `query` y `max_turns`. Devuelve la respuesta, cada llamada (nombre,
 argumentos, resultado, error y latencia) y el número de turnos.
 
+`/rag` recibe `question`, `top_k` y `retriever` (`hybrid`, que es el valor por defecto, `dense` o `bm25`).
+Devuelve la respuesta, los fragmentos recuperados con su fuente y puntuación, y las citas.
+Todas las citas apuntan a fragmentos recuperados; si no hay ninguna válida, la respuesta es
+«No lo sé».
+
 ## Configuración
 
 Todo se configura en `.env`. Hay una plantilla en [`.env.example`](../.env.example).
@@ -40,6 +45,7 @@ Todo se configura en `.env`. Hay una plantilla en [`.env.example`](../.env.examp
 | `ARCA_TOOLS_BRAIN` | `base` (por defecto) o `rlm` | Cerebro de `/tools`. `base` es el que mejor resultado da |
 | `ARCA_IMV_REPORTS_DIR` | `reports/imv` (por defecto) | Dónde escribe `guardar_informe` |
 | `ARCA_TOOLS_TRACE_DIR` | vacía | Si se define, guarda una traza completa de cada petición a `/tools` |
+| `ARCA_RAG_CHUNKING`, `ARCA_RAG_LAMBDA`, `ARCA_RAG_MIN_SCORE` | `recursive:800:100`, `0.2`, `0` (por defecto) | Configuración de `/rag`; los valores por defecto son los elegidos en `rag/README.md` |
 | `ARCA_TEAM`, `ARCA_DOMAIN` | — | Aparecen en `/health` |
 | `HF_TOKEN`, `HF_HOME` | — | Descarga de modelos de Hugging Face |
 
@@ -62,7 +68,7 @@ Las dos formas usan [ngrok](https://ngrok.com/) y leen `NGROK_AUTHTOKEN` de `.en
   source smoke/dgx_env.sh && bash smoke/serve_ngrok.sh
   ```
 
-Antes de pasar la URL hay que comprobar en `/health` que las fases 1 y 2 aparecen como
+Antes de pasar la URL hay que comprobar en `/health` que las fases 1, 2 y 3 aparecen como
 `ready`.
 
 Los tests de [`tests/test_api.py`](../tests/test_api.py) comprueban que la API arranca sin

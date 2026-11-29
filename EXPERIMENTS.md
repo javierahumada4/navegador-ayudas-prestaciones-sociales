@@ -191,6 +191,68 @@ mismo verificador. Base, SFT y GRPO sobre `test` y los tres conjuntos fuera de d
 
 ---
 
+### 2026-11-19 · Fase 3 · Corpus de la normativa del IMV
+
+**Qué queríamos saber.** Qué documentos hacen falta para responder lo que el motor de la fase 1
+no cubre: plazos, obligaciones, compatibilidad con el trabajo y sanciones.
+
+**Qué hicimos.** `rag/fetch_corpus.py` descarga de la API de datos abiertos del BOE la versión
+vigente de la Ley 19/2021, de tres reales decretos y de una orden ministerial. Además baja la
+página del IMV de la Seguridad Social, con las cuantías de 2026. Como distractor, añadimos el
+RDL 20/2020, que está derogado.
+
+**Qué pasó.**
+- **Tamaño:** 7 documentos y unos 606.000 caracteres.
+- **El BOE consolidado ya incluía reformas de 2026.** Por eso guardamos el corpus en Git, con
+  fecha y SHA-256 en `MANIFEST.json`: si se vuelve a descargar, cambian los textos y los ids de
+  fragmento.
+- **La página de la Seguridad Social traía mucho ruido** (menús, cookies). Nos quedamos solo
+  con el contenido principal.
+
+**Qué concluimos.** La ley y la página de la Seguridad Social dicen muchas cosas con palabras
+distintas. Eso da fragmentos igual de válidos, que hay que anotar en el conjunto dorado.
+
+---
+
+### 2026-11-20 · Fase 3 · Umbral del troceado semántico
+
+**Qué queríamos saber.** Si el umbral de 0,25 que propone la plantilla sirve para este corpus.
+
+**Qué hicimos.** Medimos la distancia coseno entre frases seguidas con Qwen3-Embedding-0.6B,
+sobre unos 3.000 pares de frases.
+
+**Qué pasó.**
+- **Los percentiles 5, 25, 50, 75 y 95 de la distancia son 0,22, 0,43, 0,57, 0,69 y 0,80.**
+- **Con 0,25 salen 2.800 fragmentos de 215 caracteres de media,** casi una frase cada uno.
+- **Con 0,65 salen unos 1.150 fragmentos de unos 530 caracteres,** un tamaño parecido al del
+  recursivo 800/100.
+
+**Qué concluimos.** Usamos 0,65 para comparar el troceado semántico con el recursivo en
+igualdad de condiciones.
+
+---
+
+### 2026-11-24 · Fase 3 · Primer ajuste de λ y del umbral de «no lo sé»
+
+**Qué queríamos saber.** Qué λ del híbrido y qué umbral de abstención elegir, con el primer
+conjunto dorado.
+
+**Qué hicimos.**
+- `rag.evaluate lambda` en los troceados recursivos 800/100 y 1200/150, con validación cruzada
+  de 5 particiones.
+- `rag.evaluate calibrate` en el mejor de los dos.
+
+**Qué pasó.**
+- **Ganaron el recursivo 1200/150 y λ = 0,4:** Recall@5 0,70 y MRR 0,51. Con validación
+  cruzada, el MRR era 0,47.
+- **Umbral elegido: 0,54.**
+
+**Qué concluimos.** Fijamos esos valores, pero solo en un fichero de entorno, no en el código.
+Más tarde vimos que el conjunto dorado favorecía a BM25 (entrada del 2026-11-28), así que el
+ajuste se repitió.
+
+---
+
 ### 2026-11-28 · Fase 2 · Revisión de las métricas
 
 **Qué queríamos saber.** Si los 13 fallos del modelo base eran todos del modelo.
@@ -305,3 +367,197 @@ modelo real, en la DGX.
     compara la llamada tal como la escribe el modelo, que sigue llevando la persona repetida.
     Lo dejamos así a propósito: el error es del modelo, y lo que hemos arreglado es el
     resultado que recibe el usuario.
+
+---
+
+### 2026-11-28 · Fase 3 · Revisión del conjunto dorado
+
+**Qué queríamos saber.** Si las 50 preguntas de `rag/gold/gold.jsonl` miden lo que dicen medir.
+El conjunto lo redactó un agente de código leyendo el corpus, así que corríamos el riesgo de
+que las preguntas copiaran la redacción de la ley (eso favorece a BM25) y de que alguna
+evidencia no contuviera de verdad la respuesta.
+
+**Qué hicimos.** Otro agente de código revisó pregunta por pregunta, con cuatro criterios:
+
+1. la evidencia contiene la respuesta completa;
+2. la pregunta está redactada como la haría un usuario;
+3. la pregunta tiene una sola respuesta;
+4. las etiquetas son correctas.
+
+Para detectar las preguntas que calcaban la ley, se midió qué parte de las palabras de cada
+pregunta aparece también en su evidencia. Cada evidencia nueva se copió literalmente del
+corpus y se comprobó con `python -m rag.gold audit`.
+
+**Qué cambió.**
+
+- **Cuatro evidencias no contenían la respuesta:**
+  - g15 no incluía el 22 %;
+  - g28 y g36 eran solo la frase que introduce una lista («por las siguientes causas:», «los
+    siguientes requisitos:»), sin la lista;
+  - g47 preguntaba por renta y patrimonio y solo traía la renta.
+
+  Ahora apuntan al texto que responde. g47 pasa a `mode = all`, con las dos líneas del anexo
+  IV. La evidencia nueva de g36 aparece en la orden y en la ley, y las dos son igual de
+  válidas.
+- **Diez preguntas pasan a lenguaje de usuario:** g01, g02, g04, g23, g24, g26, g28, g44, g45 y
+  g46. Por ejemplo, g04 decía «¿Puede una persona formar parte de dos unidades de convivencia a
+  la vez?», que es casi la frase de la ley. Ahora dice «Paso temporadas en casa de mis padres y
+  en la de mi pareja, ¿puedo estar incluido en las dos solicitudes?».
+- **Una pregunta nueva sobre cómo se combinan IMV y CAPI,** que es lo que más preguntará un
+  usuario: «nos dicen que por poco no nos toca el IMV, ¿podemos cobrar al menos la ayuda por los
+  niños?». Sustituye a g39, que preguntaba la fecha de entrada en vigor de un real decreto.
+- **Etiquetas:** g08 pasa a formal y g16, que define la unidad monoparental, pasa a la
+  categoría de convivencia.
+- **Proporción de preguntas coloquiales:** de 14 de 50 a 24 de 50.
+
+**Qué pasó.** Las 50 preguntas siguen resolviéndose a fragmentos del corpus y los tests del RAG
+pasan. Falta volver a medir Recall@k y MRR con el conjunto revisado. Además, como λ y el umbral
+de «no lo sé» se eligieron con el conjunto anterior, conviene repetir también ese ajuste.
+
+**Qué concluimos.** Esperamos que las cifras bajen algo, sobre todo las de BM25, porque las
+preguntas reescritas ya no comparten vocabulario con la ley. Eso es lo que queríamos: el
+conjunto anterior las inflaba. El equipo validó después el conjunto (entrada del 2026-11-29).
+
+---
+
+### 2026-11-28 · Fase 3 · Troceado, λ y umbral con el conjunto revisado
+
+**Qué queríamos saber.** Si con el conjunto dorado revisado cambian el mejor troceado, λ y el
+umbral.
+
+**Qué hicimos.** Lanzamos en la DGX estos subcomandos de `rag.evaluate`:
+- `chunking` con recursivo 800/100, recursivo 1200/150 y semántico 0,65/1000;
+- `lambda` en los dos recursivos;
+- `calibrate` en los dos recursivos;
+- `failures`.
+
+Resultados en [`results/fase3/`](results/fase3/).
+
+**Qué pasó.**
+- **Mejor troceado: recursivo 800/100.** Con el híbrido da Recall@5 0,70 y MRR 0,48; el
+  1200/150 da 0,68 y 0,47, y el semántico 0,67 y 0,43. Con validación cruzada, el MRR del
+  800/100 es 0,455 y el del 1200/150, 0,438.
+- **λ: el mejor MRR es con λ = 0,1 (0,492).** Entre 0 y 0,4 cambia una o dos preguntas, y a
+  partir de 0,5 empeora.
+- **BM25 cae:** en el recursivo 800/100, solo BM25 pasa de 0,51 a 0,43 de Recall@5, y el denso
+  de 0,68 a 0,70. Con preguntas coloquiales, BM25 se queda en 0,25.
+- **El umbral no separa las preguntas:** las 8 sin respuesta tienen un coseno mediano de 0,68 y
+  las 50 con respuesta, de 0,70.
+
+**Qué concluimos.**
+- **Fijamos en `rag/generate.py` el recursivo 800/100, λ = 0,1 y el umbral desactivado.** Ahora
+  `rag/evaluate.py` toma esos mismos valores, para que la evaluación y la API no se desalineen.
+- **BM25 casi no aporta con preguntas de usuario.** El conjunto anterior lo hacía parecer útil
+  porque sus preguntas copiaban el vocabulario de la ley.
+- **Un umbral de abstención basado en el coseno no funciona** cuando las preguntas sin
+  respuesta son del mismo dominio que el corpus.
+
+---
+
+### 2026-11-28 · Fase 3 · Respuestas con citas
+
+**Qué queríamos saber.** Cuántas respuestas citan un fragmento relevante, y si el sistema se
+abstiene cuando debe.
+
+**Qué hicimos.** `rag.evaluate generation` con la configuración elegida, comparada con la
+anterior (1200/150, λ = 0,4 y umbral 0,54). Qwen3-1.7B, decodificación greedy, los 5 mejores
+fragmentos.
+
+**Qué pasó.**
+- **Responde en el 78 % de las preguntas con respuesta,** frente al 74 % de la configuración
+  anterior.
+- **Cita un fragmento relevante en el 48 %,** frente al 46 %.
+- **El 89 % de las cifras de las respuestas aparece en lo citado.**
+- **Se abstiene en 7 de las 8 preguntas sin respuesta.** La que falla es la de las ayudas al
+  alquiler para jóvenes: responde citando los requisitos del CAPI.
+- **De las 11 abstenciones en preguntas con respuesta, 7 están justificadas:** el fragmento
+  relevante no se había recuperado.
+- **Errores típicos:**
+  - leer otra fila de una tabla (g20: 52.819,20 € en lugar de 26.409,60 €);
+  - mezclar el límite de patrimonio con el de activos (g21);
+  - abstenerse teniendo el fragmento (g02).
+
+**Qué concluimos.**
+- **El cuello de botella es la recuperación,** sobre todo con preguntas coloquiales y de
+  procedimiento, más que la generación.
+- **La métrica de citas relevantes es un mínimo.** En g05 y g45 la respuesta es correcta y cita
+  un fragmento que dice lo mismo con otras palabras, pero no es el anotado.
+- **Quedan pendientes las ablaciones** de la instrucción de la consulta y del tokenizador de
+  BM25. Se hicieron el 2026-11-29.
+
+---
+
+### 2026-11-29 · Fase 3 · Validación del conjunto dorado por el equipo
+
+**Qué queríamos saber.** Si las preguntas y sus evidencias aguantan la lectura de una persona.
+Hasta ahora solo las habían escrito y revisado agentes de código.
+
+**Qué hicimos.** Javier Ahumada, Javier Escobar y Marcos Garrido revisaron una a una las 50
+preguntas con respuesta y las 8 sin respuesta, con una hoja de revisión. En cada una
+comprobaron tres cosas:
+1. que un usuario la haría así;
+2. que la evidencia contiene la respuesta;
+3. que tiene una sola respuesta clara.
+
+**Qué pasó.** Validaron 56 de 58 y no quitaron ninguna. En g09 y g11, la evidencia no
+contenía la respuesta:
+- **g09** preguntaba qué pasa si un miembro administra una sociedad, pero la evidencia solo
+  describía la condición. Ahora incluye la consecuencia, «quedarán excluidos del acceso al
+  ingreso mínimo vital», tanto en la ley como en la página de la Seguridad Social.
+- **g11** preguntaba si se puede pedir el IMV cuando el año anterior se ganaba demasiado, pero
+  la evidencia solo daba el plazo de solicitud. Ahora incluye la condición: «Cuando no se reúna
+  el requisito de vulnerabilidad económica en el ejercicio anterior».
+
+`rag.gold audit` sigue resolviendo las 50 preguntas a fragmentos.
+
+**Qué concluimos.** El conjunto queda validado por el equipo. Como cambian dos evidencias, hay
+que repetir en la DGX las medidas de recuperación (troceado, λ y fallos). Aprovechamos esa
+ejecución para lanzar las ablaciones de la instrucción de la consulta y del tokenizador de
+BM25.
+
+---
+
+### 2026-11-29 · Fase 3 · Ablaciones de instrucción y tokenizador, y configuración final
+
+**Qué queríamos saber.** Si la instrucción de la consulta y la tokenización de BM25 que traíamos
+por defecto eran las adecuadas.
+
+**Qué hicimos.** Repetimos todas las medidas con el conjunto validado y lanzamos dos
+ablaciones:
+- `rag.evaluate instructions`: recuperador denso con cinco instrucciones de consulta, sin
+  tocar los fragmentos;
+- `rag.evaluate tokenizer`: BM25 con dos tokenizaciones.
+
+**Qué pasó.**
+- **Instrucción** (MRR del denso):
+  - sin instrucción, 0,519;
+  - jurídica en español, 0,500, la mejor en R@1 (0,38);
+  - genérica, 0,490;
+  - la que usábamos, en inglés, 0,462;
+  - jurídica en inglés, 0,439.
+- **Tokenizador:** quitar acentos y palabras vacías empeora BM25 (Recall@5 de 0,45 a 0,40).
+- **λ con la instrucción en español:** el mejor pasa a ser 0,2, con MRR 0,557 (0,530 con
+  validación cruzada) frente al 0,494 de antes.
+- **Respuestas, comparadas con la configuración anterior:**
+
+  | Métrica | Antes | Ahora |
+  |---|---:|---:|
+  | Responde | 78 % | 82 % |
+  | Cita un fragmento relevante | 48 % | 56 % |
+  | Cifras respaldadas por lo citado | 89 % | 91 % |
+  | Se abstiene sin respuesta | 7 de 8 | 6 de 8 |
+
+**Qué concluimos.**
+- **Configuración final:**
+  - instrucción jurídica en español;
+  - λ = 0,2;
+  - troceado recursivo 800/100;
+  - tokenizador simple de BM25;
+  - umbral de «no lo sé» desactivado.
+- **Sobre la instrucción:** la jurídica en español queda a una pregunta de no usar instrucción.
+  La preferimos porque mantiene la consulta *instruction-aware*. Las instrucciones en inglés
+  son las peores con un corpus en español. Las dos elecciones, instrucción y λ, se hicieron con
+  las mismas 50 preguntas con que se evalúa: las cifras son optimistas.
+- **Un fallo nuevo de la generación:** en 3 o 4 preguntas, en todas las configuraciones, la
+  respuesta es solo una lista de citas, sin texto. La comprobación de citas no lo detecta. Una
+  salvaguarda que lo trate como una respuesta vacía sería el siguiente paso.

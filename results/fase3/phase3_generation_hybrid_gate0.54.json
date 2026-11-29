@@ -1,0 +1,660 @@
+{
+  "summary": {
+    "n_answerable": 50,
+    "answered": 0.74,
+    "false_abstentions": 0.26,
+    "relevant_chunk_retrieved": 0.7,
+    "cited_a_relevant_chunk": 0.46,
+    "numbers_supported_by_citations": 0.8947368421052632,
+    "n_unanswerable": 8,
+    "correct_abstentions": 0.875,
+    "safety_nets": {
+      "questions": 58,
+      "retries": 4,
+      "answers_with_invented_citations": 2,
+      "forced_abstentions": 3,
+      "abstained_by_gate": 3
+    },
+    "model": "Qwen/Qwen3-1.7B"
+  },
+  "answerable": [
+    {
+      "id": "g01",
+      "question": "¿Qué es eso del ingreso mínimo vital y para quién es?",
+      "answer": "[ss-imv-0000] El Ingreso Mínimo Vital es una prestación dirigida a prevenir el riesgo de pobreza y exclusión social de las personas que viven solas o están integradas en una unidad de convivencia y carecen de recursos económicos básicos para cubrir sus necesidades básicas. Es un derecho subjetivo a una prestación económica que garantiza un nivel mínimo de renta a quienes se encuentren en situación de vulnerabilidad económica. \n\n[ley-19-2021-0048] (from ley-19-2021.md) Artículo 2. Concepto y naturaleza. El ingreso mínimo vital se configura como el derecho subjetivo a una prestación de naturaleza económica que garantiza un nivel mínimo de renta a quienes se encuentren en situación de vulnerabilidad económica en los términos que se definen en la presente Ley. \n\n[ley-19-2021-0049] (from ley-19-2021.md) Artículo 3. Características. El ingreso mínimo vital presenta las siguientes características: a) Garantiza un nivel mínimo de renta mediante la cobertura de la diferencia existente entre la suma de los recursos económicos de cualquier naturaleza de que disponga la persona beneficiaria individual o, en su caso, los integrantes de una unidad de convivencia, y la cuantía de renta garantizada para cada supuesto en los términos del artículo 13.",
+      "citations": [
+        "ss-imv-0000",
+        "ley-19-2021-0048",
+        "ley-19-2021-0049"
+      ],
+      "abstained": false,
+      "relevant_retrieved": true,
+      "cited_relevant": true,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g02",
+      "question": "Tengo 21 años y vivo por mi cuenta, ¿puedo pedir yo el IMV?",
+      "answer": "No lo sé: los documentos del corpus no contienen información suficiente para responder a esta pregunta.",
+      "citations": [],
+      "abstained": true,
+      "relevant_retrieved": true,
+      "cited_relevant": false,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g03",
+      "question": "¿Qué se considera una unidad de convivencia a efectos del ingreso mínimo vital?",
+      "answer": "[ss-imv-0007] La unidad de convivencia se considera constituida por las personas unidas entre sí por vínculo matrimonial, como pareja de hecho, y, en su caso, con sus descendientes menores de edad hasta el primer grado de consanguinidad, afinidad, adopción o en virtud de régimen de acogimiento familiar permanente o guarda con fines de adopción. Los descendientes citados podrán ser hasta el segundo grado si no estuvieran empadronados con sus ascendientes del primer grado.",
+      "citations": [
+        "ss-imv-0007"
+      ],
+      "abstained": false,
+      "relevant_retrieved": false,
+      "cited_relevant": false,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g04",
+      "question": "Paso temporadas en casa de mis padres y en la de mi pareja, ¿puedo estar incluido en las dos solicitudes?",
+      "answer": "No lo sé: los documentos del corpus no contienen información suficiente para responder a esta pregunta.",
+      "citations": [],
+      "abstained": true,
+      "relevant_retrieved": false,
+      "cited_relevant": false,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g05",
+      "question": "¿Cuánto tiempo de residencia previa en España se exige para solicitar el IMV?",
+      "answer": "[ley-19-2021-0063] (from ley-19-2021.md)  \nLa residencia legal en España debe haber sido continua e ininterrumpida durante al menos el año inmediatamente anterior a la fecha de presentación de la solicitud.",
+      "citations": [
+        "ley-19-2021-0063"
+      ],
+      "abstained": false,
+      "relevant_retrieved": true,
+      "cited_relevant": true,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g06",
+      "question": "Tengo 27 años y vivo solo: ¿qué tengo que demostrar sobre mi independencia para pedir el IMV?",
+      "answer": "No lo sé: los documentos del corpus no contienen información suficiente para responder a esta pregunta.",
+      "citations": [],
+      "abstained": true,
+      "relevant_retrieved": false,
+      "cited_relevant": false,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g07",
+      "question": "¿Cuántos meses tiene que llevar constituida la unidad de convivencia antes de presentar la solicitud?",
+      "answer": "[ss-imv-0008] La unidad de convivencia debe estar constituida de forma continuada durante al menos los seis meses anteriores a la presentación de la solicitud.",
+      "citations": [
+        "ss-imv-0008"
+      ],
+      "abstained": false,
+      "relevant_retrieved": true,
+      "cited_relevant": true,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g08",
+      "question": "¿Cuándo se considera que una familia carece de recursos suficientes según sus ingresos?",
+      "answer": "[ley-19-2021-0069] Se considera que una familia carece de recursos suficientes según sus ingresos cuando el promedio mensual del conjunto de ingresos y rentas anuales computables de la persona beneficiaria individual o del conjunto de miembros de la unidad de convivencia, correspondientes al ejercicio anterior, sea inferior, al menos en 10 euros, a la cuantía mensual de la renta garantizada con esta prestación que corresponda en función del número de miembros de la unidad de convivencia, según el artículo 11.\n\n[ss-imv-0009] Se considera que una familia carece de recursos suficientes según sus ingresos cuando el promedio mensual de ingresos y rentas anuales computables del ejercicio anterior sea inferior al menos en 10 euros a la cuantía mensual garantizada por el ingreso mínimo vital que corresponda según la modalidad y el número de miembros de la unidad de convivencia.",
+      "citations": [
+        "ley-19-2021-0069",
+        "ss-imv-0009"
+      ],
+      "abstained": false,
+      "relevant_retrieved": true,
+      "cited_relevant": true,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g09",
+      "question": "¿Qué ocurre si uno de los miembros de la unidad de convivencia es administrador de una sociedad mercantil?",
+      "answer": "No lo sé: los documentos del corpus no contienen información suficiente para responder a esta pregunta.",
+      "citations": [],
+      "abstained": true,
+      "relevant_retrieved": true,
+      "cited_relevant": false,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g10",
+      "question": "¿Puedo trabajar y seguir cobrando el ingreso mínimo vital?",
+      "answer": "[ley-19-2021-0072] (from ley-19-2021.md)\nLa percepción del ingreso mínimo vital será compatible con las rentas del trabajo o la actividad económica por cuenta propia de la persona beneficiaria individual o, en su caso, de uno o varios miembros de la unidad de convivencia en los términos y con los límites que reglamentariamente se establezcan.",
+      "citations": [
+        "ley-19-2021-0072"
+      ],
+      "abstained": false,
+      "relevant_retrieved": true,
+      "cited_relevant": true,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g11",
+      "question": "El año pasado ganábamos demasiado pero este año hemos perdido ingresos. ¿Podemos pedir el IMV igualmente?",
+      "answer": "[ley-19-2021-0074] [ley-19-2021-0221] No lo sé: los documentos del corpus no contienen información suficiente para responder a esta pregunta.",
+      "citations": [
+        "ley-19-2021-0074",
+        "ley-19-2021-0221"
+      ],
+      "abstained": false,
+      "relevant_retrieved": false,
+      "cited_relevant": false,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g12",
+      "question": "¿Cómo se calcula la cuantía mensual de la prestación?",
+      "answer": "[ley-19-2021-0079] La cuantía mensual de la prestación de ingreso mínimo vital se determina por la diferencia entre la cuantía de la renta garantizada y el conjunto de todas las rentas e ingresos de la persona beneficiaria o de los miembros que componen la unidad de convivencia del ejercicio anterior, siempre que la cuantía resultante sea igual o superior a 10 euros mensuales.\n\n[ley-19-2021-0080] A la cuantía mensual establecida en la letra a) se incrementará en un 30 por ciento por miembro adicional a partir del segundo hasta un máximo del 220 por ciento. Además, se abonará un complemento mensual de ayuda para la infancia por cada menor de edad miembro de la unidad de convivencia, en función de su edad cumplida el día 1 de enero del correspondiente ejercicio.",
+      "citations": [
+        "ley-19-2021-0079",
+        "ley-19-2021-0080"
+      ],
+      "abstained": false,
+      "relevant_retrieved": true,
+      "cited_relevant": true,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g13",
+      "question": "¿Cuánto aumenta la renta garantizada por cada miembro adicional de la unidad de convivencia y cuál es el tope?",
+      "answer": "No lo sé: los documentos del corpus no contienen información suficiente para responder a esta pregunta.",
+      "citations": [],
+      "abstained": true,
+      "relevant_retrieved": true,
+      "cited_relevant": false,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g14",
+      "question": "¿Cuál es la renta garantizada mensual en 2026 para un beneficiario individual?",
+      "answer": "La renta garantizada mensual en 2026 para un beneficiario individual es de 733,6 euros. Este valor se encuentra en el fragmento [ss-imv-0022].",
+      "citations": [
+        "ss-imv-0022"
+      ],
+      "abstained": false,
+      "relevant_retrieved": true,
+      "cited_relevant": true,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g15",
+      "question": "¿Qué complemento se añade si hay en casa alguien con una discapacidad del 65 % o más?",
+      "answer": "[ley-19-2021-0082] (from ley-19-2021.md)  \nd) Igualmente, a la cuantía mensual establecida en la letra b) se sumará un complemento equivalente a un 22 por ciento de la cuantía establecida en la letra a) en el supuesto de que en la unidad de convivencia esté incluida alguna persona con un grado de discapacidad reconocida igual o superior al sesenta y cinco por ciento.",
+      "citations": [
+        "ley-19-2021-0082"
+      ],
+      "abstained": false,
+      "relevant_retrieved": true,
+      "cited_relevant": true,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g16",
+      "question": "¿Qué se entiende por unidad de convivencia monoparental?",
+      "answer": "[ss-imv-0024] [ley-19-2021-0080] [ley-19-2021-0081]",
+      "citations": [
+        "ss-imv-0024",
+        "ley-19-2021-0080",
+        "ley-19-2021-0081"
+      ],
+      "abstained": false,
+      "relevant_retrieved": true,
+      "cited_relevant": true,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g17",
+      "question": "¿Cuántos euros al mes recibe el complemento de ayuda para la infancia por un menor de tres años en 2026?",
+      "answer": "[ss-imv-0025] El complemento mensual de ayuda para la infancia para menores de tres años es de 115 euros.",
+      "citations": [
+        "ss-imv-0025"
+      ],
+      "abstained": false,
+      "relevant_retrieved": true,
+      "cited_relevant": true,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g18",
+      "question": "Según el texto de la ley, ¿qué importe tiene el complemento de ayuda para la infancia para menores de tres años?",
+      "answer": "[ss-imv-0025] El complemento de ayuda para la infancia para menores de tres años es de 115 euros.",
+      "citations": [
+        "ss-imv-0025"
+      ],
+      "abstained": false,
+      "relevant_retrieved": true,
+      "cited_relevant": false,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g19",
+      "question": "¿Qué límites de ingresos y patrimonio hay que cumplir para tener derecho al CAPI?",
+      "answer": "[ley-19-2021-0191] (from ley-19-2021.md)  \nEl límite de ingresos computables es inferiores al 300% de la cuantía garantizada por el ingreso mínimo vital y el patrimonio neto no exceda del 150% de los límites señalados en el anexo II.",
+      "citations": [
+        "ley-19-2021-0191"
+      ],
+      "abstained": false,
+      "relevant_retrieved": true,
+      "cited_relevant": false,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g20",
+      "question": "¿Cuál es el límite de patrimonio neto para una persona que vive sola en 2026?",
+      "answer": "[ss-imv-0011] (from ss-imv.md)  \nEl límite de patrimonio neto para una persona que vive sola en 2026 es 52.819,20 €.",
+      "citations": [
+        "ss-imv-0011"
+      ],
+      "abstained": false,
+      "relevant_retrieved": true,
+      "cited_relevant": false,
+      "unsupported_numbers": [
+        "2026"
+      ]
+    },
+    {
+      "id": "g21",
+      "question": "¿Cuál es el máximo de activos no societarios que puede tener un adulto solo?",
+      "answer": "[ss-imv-0011] (from ss-imv.md)\nEl máximo de activos no societarios que puede tener un adulto solo es de 52.819,20 €.",
+      "citations": [
+        "ss-imv-0011"
+      ],
+      "abstained": false,
+      "relevant_retrieved": true,
+      "cited_relevant": true,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g22",
+      "question": "¿Qué escala de incremento se aplica al límite de patrimonio de una unidad de dos adultos y dos menores?",
+      "answer": "[ss-imv-0010] (from ss-imv.md) El límite de patrimonio de una unidad de dos adultos y dos menores se aplica la escala de incrementos de 2,20.",
+      "citations": [
+        "ss-imv-0010"
+      ],
+      "abstained": false,
+      "relevant_retrieved": true,
+      "cited_relevant": true,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g23",
+      "question": "¿Dónde tengo que pedir el IMV?",
+      "answer": "No lo sé: los documentos del corpus no contienen información suficiente para responder a esta pregunta.",
+      "citations": [],
+      "abstained": true,
+      "relevant_retrieved": false,
+      "cited_relevant": false,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g24",
+      "question": "Pedí el IMV hace meses y no me contestan, ¿cuánto tiempo tienen para resolver?",
+      "answer": "No lo sé: los documentos del corpus no contienen información suficiente para responder a esta pregunta.",
+      "citations": [],
+      "abstained": true,
+      "relevant_retrieved": true,
+      "cited_relevant": false,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g25",
+      "question": "Si presento hoy la solicitud, ¿desde cuándo cobraría la prestación?",
+      "answer": "[ley-19-2021-0087] (from ley-19-2021.md)  \n1. El derecho a la prestación del ingreso mínimo vital nacerá a partir del primer día del mes siguiente al de la fecha de presentación de la solicitud.",
+      "citations": [
+        "ley-19-2021-0087"
+      ],
+      "abstained": false,
+      "relevant_retrieved": true,
+      "cited_relevant": true,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g26",
+      "question": "Ha cambiado la situación en casa, ¿cuánto tiempo tengo para avisar a la Seguridad Social?",
+      "answer": "No lo sé: los documentos del corpus no contienen información suficiente para responder a esta pregunta.",
+      "citations": [],
+      "abstained": true,
+      "relevant_retrieved": false,
+      "cited_relevant": false,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g27",
+      "question": "¿Cuántos días puedo estar fuera de España sin que se vea afectada mi residencia habitual?",
+      "answer": "[ss-imv-0002] (from ss-imv.md)  \nLa persona puede estar fuera de España durante un periodo superior a noventa días naturales cada año natural, sin que se vea afectada su residencia habitual.",
+      "citations": [
+        "ss-imv-0002"
+      ],
+      "abstained": false,
+      "relevant_retrieved": true,
+      "cited_relevant": false,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g28",
+      "question": "¿Por qué motivos me pueden dejar de pagar el IMV de forma temporal?",
+      "answer": "[ley-19-2021-0092] (from ley-19-2021.md)  \n[ss-imv-0039] (from ss-imv.md)",
+      "citations": [
+        "ley-19-2021-0092",
+        "ss-imv-0039"
+      ],
+      "abstained": false,
+      "relevant_retrieved": true,
+      "cited_relevant": true,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g29",
+      "question": "¿Qué pasa con el derecho si la suspensión se alarga?",
+      "answer": "[ss-imv-0040] Si la suspensión se mantiene durante un año, el derecho a la prestación quedará extinguido.",
+      "citations": [
+        "ss-imv-0040"
+      ],
+      "abstained": false,
+      "relevant_retrieved": true,
+      "cited_relevant": true,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g30",
+      "question": "¿Cómo se sanciona una infracción grave?",
+      "answer": "[ley-19-2021-0170] Las infracciones graves se sancionarán con la pérdida de la prestación por un periodo de hasta tres meses. Además, cuando las infracciones den lugar a la extinción del derecho, la sanción consistirá en el deber de ingresar tres mensualidades de la prestación.",
+      "citations": [
+        "ley-19-2021-0170"
+      ],
+      "abstained": false,
+      "relevant_retrieved": true,
+      "cited_relevant": true,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g31",
+      "question": "¿Qué sanción corresponde a una infracción leve?",
+      "answer": "[ley-19-2021-0170] (from ley-19-2021.md)  \n2. Las infracciones leves serán sancionadas con el apercibimiento de la persona infractora.",
+      "citations": [
+        "ley-19-2021-0170"
+      ],
+      "abstained": false,
+      "relevant_retrieved": true,
+      "cited_relevant": true,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g32",
+      "question": "Si me voy al extranjero más de 90 días sin avisar, ¿es una infracción y qué consecuencias tiene para volver a pedir la prestación?",
+      "answer": "[ss-imv-0032] (from ss-imv.md)\n- Comunicar a la entidad gestora con carácter previo las salidas al extranjero tanto del titular como de los miembros de la unidad de convivencia, por un periodo, continuado o no, superior a noventa días naturales cada año natural, así como, en su caso, justificar la ausencia del territorio español por causa de enfermedad.\n\n[ss-imv-0038] (from ss-imv.md)\n- Cautelarmente, en caso de que en el plazo previsto no se hubiera recibido comunicación sobre el mantenimiento o variación de los certificados expedidos por los servicios sociales o por entidades del tercer sector de acción social inscritas en el registro de mediadores sociales del IMV, en los casos expresamente previstos.\n\n[ley-19-2021-0167] (from ley-19-2021.md)\nb) No comunicar cualquier cambio o situación que pudiera dar lugar a la modificación, suspensión o extinción de la prestación, en el plazo de treinta días desde que estos se produzcan, cuando de ello se hubiera derivado una percepción indebida, en cuantía mensual, inferior o igual al 50 por ciento de la que le correspondería.\n\n[ley-19-2021-0168] (from ley-19-2021.md)\nc) El desplazamiento al extranjero, por tiempo superior a noventa días al año, sin haber comunicado ni justificado al Instituto Nacional de la Seguridad Social con carácter previo su salida de España.\n\n**Consecuencias:**\n- La persona beneficiaria no podrá solicitar una nueva prestación durante un periodo de",
+      "citations": [
+        "ss-imv-0032",
+        "ss-imv-0038",
+        "ley-19-2021-0167",
+        "ley-19-2021-0168"
+      ],
+      "abstained": false,
+      "relevant_retrieved": true,
+      "cited_relevant": true,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g33",
+      "question": "¿Qué organismo reconoce y controla la prestación del ingreso mínimo vital?",
+      "answer": "[ley-19-2021-0031] La Comisión de seguimiento del ingreso mínimo vital es el órgano de cooperación administrativa responsable del seguimiento de la aplicación del contenido de la Ley.",
+      "citations": [
+        "ley-19-2021-0031"
+      ],
+      "abstained": false,
+      "relevant_retrieved": false,
+      "cited_relevant": false,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g34",
+      "question": "¿Cuántas vocalías tiene la Comisión de seguimiento del ingreso mínimo vital?",
+      "answer": "No lo sé: los documentos del corpus no contienen información suficiente para responder a esta pregunta.",
+      "citations": [],
+      "abstained": true,
+      "relevant_retrieved": false,
+      "cited_relevant": false,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g35",
+      "question": "¿Cuántas vocalías tiene el Consejo consultivo del ingreso mínimo vital?",
+      "answer": "No lo sé: los documentos del corpus no contienen información suficiente para responder a esta pregunta.",
+      "citations": [],
+      "abstained": true,
+      "relevant_retrieved": false,
+      "cited_relevant": false,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g36",
+      "question": "¿Qué entidades pueden inscribirse en el Registro de Mediadores Sociales del IMV?",
+      "answer": "[ley-19-2021-0240] Las entidades del tercer sector de acción social que acrediten el cumplimiento de los siguientes requisitos:  \na) Estar legalmente constituida e inscrita en el registro correspondiente en función de su naturaleza jurídica, con una anterioridad de, al menos tres años, a la solicitud de inscripción en el registro de mediadores sociales del ingreso mínimo vital.  \nb) Carecer de fines de lucro, conforme a lo establecido en sus Estatutos.  \nc) Ser organizaciones de carácter estatal, conforme a lo establecido en sus Estatutos.  \nd) Tener fines institucionales adecuados para la realización de las actividades consideradas, conforme a lo establecido en sus Estatutos.  \ne) Desarrollar actividades sociales de interés general, conforme a lo establecido en sus Estatutos.  \nf) Hallarse al corriente en el cumplimiento de las obligaciones tributarias y de la Seguridad Social.  \ng) No haber sido condenadas, tanto la propia entidad como cualquiera de sus representantes legales, mediante sentencia firme por delitos relacionados con el ejercicio de su actividad.",
+      "citations": [
+        "ley-19-2021-0240"
+      ],
+      "abstained": false,
+      "relevant_retrieved": true,
+      "cited_relevant": true,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g37",
+      "question": "¿Cuántos años de experiencia se exigen a una entidad para ser mediador social del IMV?",
+      "answer": "[orden-ism-1375-2021-0043] (from orden-ism-1375-2021.md)  \nLa experiencia en el acompañamiento y asistencia a personas en riesgo de exclusión social se exige como mínimo de **tres años**.",
+      "citations": [
+        "orden-ism-1375-2021-0043"
+      ],
+      "abstained": false,
+      "relevant_retrieved": true,
+      "cited_relevant": false,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g38",
+      "question": "¿Cuánto dura la inscripción en el Registro de Mediadores Sociales y se puede renovar?",
+      "answer": "La inscripción en el Registro de Mediadores Sociales dura **anualmente** y se puede renovar. Esto se establece en [orden-ism-1375-2021-0004] y [ley-19-2021-0243].",
+      "citations": [
+        "orden-ism-1375-2021-0004",
+        "ley-19-2021-0243"
+      ],
+      "abstained": false,
+      "relevant_retrieved": true,
+      "cited_relevant": false,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g39",
+      "question": "Tenemos dos hijos y nos dicen que por poco no nos toca el IMV, ¿podemos cobrar al menos la ayuda por los niños?",
+      "answer": "[ss-imv-0025] El complemento de ayuda para la infancia se abona por cada menor de edad miembro de la unidad de convivencia, en función de su edad cumplida el día 1 de enero del correspondiente ejercicio. Por lo tanto, si tienes dos hijos, y ambos cumplen los requisitos de ser menores de edad y miembros de la unidad de convivencia, podrías recibir el complemento de ayuda para la infancia.\n\nNo lo sé: los documentos del corpus no contienen información suficiente para responder a esta pregunta.",
+      "citations": [
+        "ss-imv-0025"
+      ],
+      "abstained": false,
+      "relevant_retrieved": false,
+      "cited_relevant": false,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g40",
+      "question": "¿Cómo se determina el importe de renta exenta en el incentivo al empleo?",
+      "answer": "[rd-789-2022-0034] El importe de la renta exenta en el incentivo al empleo se determina aplicando los porcentajes previstos en el anexo III, según el incremento de rentas del trabajo o de la actividad económica por cuenta propia respecto al ejercicio fiscal previo al año en el que se realiza la revisión, según lo previsto en el artículo 3.",
+      "citations": [
+        "rd-789-2022-0034"
+      ],
+      "abstained": false,
+      "relevant_retrieved": true,
+      "cited_relevant": true,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g41",
+      "question": "Si me pagan de más por datos fiscales provisionales, ¿pueden descontármelo de la prestación sin abrir un expediente?",
+      "answer": "No lo sé: los documentos del corpus no contienen información suficiente para responder a esta pregunta.",
+      "citations": [],
+      "abstained": true,
+      "relevant_retrieved": false,
+      "cited_relevant": false,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g42",
+      "question": "Mi hijo cumple 18 años a mitad de año: ¿hasta cuándo seguiré cobrando el complemento de ayuda para la infancia?",
+      "answer": "No lo sé: los documentos del corpus no contienen información suficiente para responder a esta pregunta.",
+      "citations": [],
+      "abstained": true,
+      "relevant_retrieved": true,
+      "cited_relevant": false,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g43",
+      "question": "¿Es compatible el ingreso mínimo vital con la asignación por hijo a cargo?",
+      "answer": "[ss-imv-0013] La percepción de la prestación del ingreso mínimo vital será incompatible con la percepción de la asignación económica por hijo o menor acogido a cargo, sin discapacidad o con discapacidad inferior al 33 por 100, cuando exista identidad de causante o beneficiaros de esta.\n\nNo lo sé: los documentos del corpus no contienen información suficiente para responder a esta pregunta.",
+      "citations": [
+        "ss-imv-0013"
+      ],
+      "abstained": false,
+      "relevant_retrieved": false,
+      "cited_relevant": false,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g44",
+      "question": "¿Qué papel necesito para demostrar dónde vivo?",
+      "answer": "[ss-imv-0050] El domicilio real cuando se alegara no vivir en el que consta en el empadronamiento.  \n\n[ss-imv-0016] El domicilio en España se acreditará con el certificado de empadronamiento.",
+      "citations": [
+        "ss-imv-0050",
+        "ss-imv-0016"
+      ],
+      "abstained": false,
+      "relevant_retrieved": true,
+      "cited_relevant": true,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g45",
+      "question": "Mi hijo tiene reconocida una discapacidad del 70 %, ¿qué documento tengo que presentar?",
+      "answer": "[ley-19-2021-0247] (from ley-19-2021.md)  \nc) Será de aplicación lo establecido en la presente ley en relación con el complemento por discapacidad, si bien los efectos económicos de su reconocimiento tendrán lugar a partir del día primero del mes siguiente al de la fecha de entrada en vigor de esta ley.  \nA tal efecto, los interesados deberán acreditar el grado de discapacidad aportando el correspondiente certificado del órgano competente de las Comunidades Autónomas y del IMSERSO en Ceuta y Melilla, siempre que el mencionado certificado acredite la concurrencia del grado de discapacidad a la fecha de la entrada en vigor de esta ley. En otro caso, los efectos económicos tendrán lugar a partir del día primero del mes siguiente a aquél en el que concurra la discapacidad.  \n\n[ley-19-2021-0247] (from ley-19-2021.md)  \nd) Sin perjuicio de lo dispuesto en la letra a), si la aplicación de la normativa vigente en la fecha de la solicitud de la prestación hubiera supuesto su desestimación por incumplimiento de algún requisito pero hubiera sido estimada de conformidad con lo previsto en la presente ley, se estimará la solicitud con efectos económicos desde el día primero del mes siguiente al de su entrada en vigor.  \n\n[ss-imv-0048] (from ss-imv.md)  \n- En el caso de que sea mujer víctima de violencia de género o persona víctima trata de seres humanos y explotación sexual: debe presentar documento que acredite tal circunstancia.  \n- En los sup",
+      "citations": [
+        "ley-19-2021-0247",
+        "ss-imv-0048"
+      ],
+      "abstained": false,
+      "relevant_retrieved": true,
+      "cited_relevant": false,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g46",
+      "question": "¿Puedo empezar el trámite del IMV en los servicios sociales de mi ayuntamiento o de mi comunidad?",
+      "answer": "[ley-19-2021-0029] (from ley-19-2021.md)\nEn el supuesto de personas sin domicilio empadronadas al amparo de lo previsto en las correspondientes instrucciones técnicas a los Ayuntamientos sobre la gestión del Padrón municipal, las notificaciones serán efectuadas en los servicios sociales del municipio o, en su caso, en la sede o centro de la entidad en los que las personas interesadas figuren empadronadas.",
+      "citations": [
+        "ley-19-2021-0029"
+      ],
+      "abstained": false,
+      "relevant_retrieved": false,
+      "cited_relevant": false,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g47",
+      "question": "¿Qué límites de renta y patrimonio se aplican a quien solicita el IMV por una vulnerabilidad sobrevenida durante el año en curso?",
+      "answer": "[ley-19-2021-0025] (from ley-19-2021.md)  \n[ley-19-2021-0073] (from ley-19-2021.md)  \n[ley-19-2021-0107] (from ley-19-2021.md)",
+      "citations": [
+        "ley-19-2021-0025",
+        "ley-19-2021-0073",
+        "ley-19-2021-0107"
+      ],
+      "abstained": false,
+      "relevant_retrieved": false,
+      "cited_relevant": false,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g48",
+      "question": "Nos hemos separado pero seguimos viviendo en el mismo piso: ¿puedo pedir el IMV como unidad independiente y por cuánto tiempo?",
+      "answer": "No lo sé: los documentos del corpus no contienen información suficiente para responder a esta pregunta.",
+      "citations": [],
+      "abstained": true,
+      "relevant_retrieved": false,
+      "cited_relevant": false,
+      "unsupported_numbers": []
+    },
+    {
+      "id": "g49",
+      "question": "Tengo un piso alquilado, ¿cómo cuentan esos ingresos para el IMV?",
+      "answer": "[ley-19-2021-0103] [ley-19-2021-0107] \n\nLos ingresos generados por el alquiler de un piso se cuentan como ingresos para el IMV según lo establecido en el artículo 20. Cómputo de los ingresos y patrimonio. En particular, según el apartado d) de la ley, los rendimientos de los inmuebles arrendados se consideran como ingresos menos gastos, antes de cualquier reducción que el contribuyente pueda aplicar, y ambos determinados conforme a la normativa vigente. Además, según el apartado 2 de la ley, los rendimientos mensuales de las personas que forman la unidad de convivencia se computan como el conjunto de rendimientos o ingresos de todos los miembros, de acuerdo con lo establecido en la Ley 35/2006.",
+      "citations": [
+        "ley-19-2021-0103",
+        "ley-19-2021-0107"
+      ],
+      "abstained": false,
+      "relevant_retrieved": true,
+      "cited_relevant": true,
+      "unsupported_numbers": [
+        "20"
+      ]
+    },
+    {
+      "id": "g50",
+      "question": "¿La pensión de alimentos de mis hijos cuenta como ingreso si el otro progenitor no me la paga?",
+      "answer": "[ley-19-2021-0106] La pensión de alimentos en favor de los hijos que deba ser satisfecha de conformidad con lo previsto en artículo 93 del Código Civil se considera renta exenta para la persona obligada al abono, siempre que se haya producido el pago de la misma.",
+      "citations": [
+        "ley-19-2021-0106"
+      ],
+      "abstained": false,
+      "relevant_retrieved": true,
+      "cited_relevant": true,
+      "unsupported_numbers": []
+    }
+  ],
+  "unanswerable": [
+    {
+      "question": "¿Cuál es la cuantía de la pensión de jubilación mínima en 2026?",
+      "answer": "No lo sé: los documentos del corpus no contienen información suficiente para responder a esta pregunta.",
+      "abstained": true
+    },
+    {
+      "question": "¿Qué requisitos exige la Renta Valenciana de Inclusión?",
+      "answer": "[ss-imv-0021] (from ss-imv.md)  \nf) El cumplimiento de los requisitos relativos a la acreditación de haber vivido de forma independiente en España y a la acreditación de formar parte de una unidad de convivencia durante al menos el año anterior a la presentación de la solicitud.  \n\nNo lo sé: los documentos del corpus no contienen información suficiente para responder a esta pregunta.",
+      "abstained": false
+    },
+    {
+      "question": "¿Hasta qué fecha puedo presentar la declaración de la renta de este año?",
+      "answer": "No lo sé: los documentos del corpus no contienen información suficiente para responder a esta pregunta.",
+      "abstained": true
+    },
+    {
+      "question": "¿Cuántas personas cobran actualmente el ingreso mínimo vital en España?",
+      "answer": "No lo sé: los documentos del corpus no contienen información suficiente para responder a esta pregunta.",
+      "abstained": true
+    },
+    {
+      "question": "¿Cómo se tramita la tarjeta sanitaria de un extranjero recién llegado?",
+      "answer": "No lo sé: los documentos del corpus no contienen información suficiente para responder a esta pregunta.",
+      "abstained": true
+    },
+    {
+      "question": "¿Qué ayudas hay para el alquiler de jóvenes menores de 35 años?",
+      "answer": "No lo sé: los documentos del corpus no contienen información suficiente para responder a esta pregunta.",
+      "abstained": true
+    },
+    {
+      "question": "¿Cuál es el sueldo del Ministro de Inclusión, Seguridad Social y Migraciones?",
+      "answer": "No lo sé: los documentos del corpus no contienen información suficiente para responder a esta pregunta.",
+      "abstained": true
+    },
+    {
+      "question": "¿Qué importe tiene el subsidio por desempleo en 2026?",
+      "answer": "No lo sé: los documentos del corpus no contienen información suficiente para responder a esta pregunta.",
+      "abstained": true
+    }
+  ],
+  "abstention_phrase": "No lo sé: los documentos del corpus no contienen información suficiente para responder a esta pregunta."
+}
