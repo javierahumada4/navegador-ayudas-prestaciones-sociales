@@ -1,3 +1,3 @@
 | agente | cerebro | respuesta correcta | correcta y cadena completa | imposibles OK | cadena completa | pasos | tokens | s/tarea |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| code | base | 0.10 | 0.00 | 0.00 | 0.05 | 4.0 | 24119 | 25 |
+| code | base | 0.15 | 0.10 | 0.00 | 0.15 | 4.9 | 36949 | 40 |
