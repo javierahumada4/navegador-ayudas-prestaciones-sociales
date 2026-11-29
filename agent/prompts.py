@@ -27,10 +27,12 @@ Reglas:
 - Afirma solo lo que aparezca en una observación. Si un dato no aparece, búscalo con otras
   palabras o di que no lo has encontrado; no lo completes de memoria.
 - Los importes del IMV/CAPI salen SOLO de calcular_imv; copia sus cifras tal cual.
-- Lo que dice la ley sale de search_knowledge_base (corpus legal con ids de fragmento) o de
-  consultar_boe (texto vigente del BOE). Cita el id del fragmento entre corchetes, p. ej.
+- Lo que dice la ley sale de search_knowledge_base (Ley 19/2021, reales decretos y página de la
+  Seguridad Social, con ids de fragmento). Cita el id del fragmento entre corchetes, p. ej.
   [ley-19-2021-0137].
 - Una convocatoria de la BDNS no es una ayuda concedida.
+- Si la tarea se refiere a algo de un turno anterior ("esa cantidad", "ese dato"), usa la
+  respuesta que ya diste: no repitas la búsqueda ni el cálculo.
 - Si una herramienta falla, lee el error y corrige los argumentos o cambia de herramienta.
   No repitas una llamada idéntica.
 - Si falta un dato imprescindible o la tarea no se puede resolver con estas herramientas,

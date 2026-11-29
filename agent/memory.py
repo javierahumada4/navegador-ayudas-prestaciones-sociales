@@ -99,8 +99,9 @@ class SessionMemory:
     """Multi-turn memory across ``POST /agent`` calls that share a ``session_id``.
 
     Each finished turn is stored as (task, final answer): the tool traffic of a turn stays in that
-    turn, only its conclusion carries over. Before a new turn the session renders as context for
-    the system prompt (summary + the last turns verbatim). When the stored turns exceed
+    turn, only its conclusion carries over. Before a new turn the stored turns are sent as
+    user/assistant messages ahead of the new task, and the summary of older turns goes into the
+    system prompt. When the stored turns exceed
     ``token_budget`` the oldest ones, all but ``keep_turns``, are summarised by the model (or by a
     mechanical digest if the summary call fails), so a long conversation keeps a bounded size.
     """
@@ -113,6 +114,15 @@ class SessionMemory:
     summary: str = ""
     compressions: int = 0
     lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
+
+    def turn_messages(self) -> list[dict]:
+        """The stored turns as chat messages (user task, assistant final answer).
+
+        Previous turns go to the model as real conversation turns, the format the chat model was
+        trained on; written as text inside the system prompt the model ignored them.
+        """
+        return [m for task, answer in self.turns for m in (
+            {"role": "user", "content": task}, {"role": "assistant", "content": answer})]
 
     def context(self) -> str:
         parts = []

@@ -4,18 +4,19 @@ Expected amounts are computed here with the deterministic engine (``calcular_imv
 typed by hand, so the benchmark is auditable: ``uv run python -m agent.bench.build_tasks``
 regenerates the same file. Legal facts come from the phase-3 gold set (``rag/gold/gold.jsonl``,
 evidence quoted literally from the corpus): minimum age 23 (g02), 6 months of household (g07),
-10 euros of margin (g08), 6 months to resolve (g24), 30 days to report changes (g26), net-worth
-limit 26 409,60 EUR (g20), asset limit 8 803,20 EUR (g21), CAPI 115 EUR under 3 in 2026 (g17).
+10 euros of margin (g08), 30 % more per additional member (g13), 6 months to resolve (g24),
+payment from the following month (g25), 30 days to report changes (g26), net-worth limits
+26 409,60 EUR alone and 58 101,12 EUR for two adults and two minors (g20, g22), asset limit
+8 803,20 EUR (g21), CAPI 115 EUR under 3 in 2026 (g17).
 
 Cases are given as normalised JSON in most tasks (what the engine needs; phase 2 showed the
 1.7B model fails 0/6 at extracting prose cases) and in prose in three tasks, to measure that
 failure in the agent too. Check types (``agent/evaluate.py``): ``number`` (Spanish or English
 formatting), ``contains``, ``regex``, and ``all`` / ``any`` of several checks.
 
-Checks corrected after the baseline scorecard (2026-11-24), where right answers were scored as
-wrong: a denial written "es ineligible", "seis meses" in words, and IMV and CAPI given separately
-instead of the total. ``pipeline_eval/compare.py`` re-scores stored answers of both variants
-with the current checks, so the correction applies equally to baseline and fixes.
+The checks accept every correct way of writing an answer: a denial in words ("no tiene
+derecho", "es inelegible"), numbers written as words ("seis meses"), and IMV and CAPI given
+separately instead of the total.
 """
 
 from __future__ import annotations
@@ -26,6 +27,7 @@ from pathlib import Path
 from tool_use.domain_tools import calcular_imv
 
 OUT = Path(__file__).with_name("tasks.jsonl")
+CONV_OUT = Path(__file__).with_name("conversations.jsonl")
 ABSTAIN = r"(?i)no puedo|no es posible|no se puede|falta|faltan|necesito|no dispongo|no consta|no aparece|no encuentro|no tengo"
 DENIED = (r"(?i)no (?:tiene|tendría|le corresponde|cumple|reúne)|sin derecho|deneg|"
           r"no es (?:elegible|beneficiari)|in(?:e|é)l[ie]gible|ineligible|no elegible")
@@ -109,14 +111,14 @@ def total_or_denied(key: str) -> dict:
 
 def tasks() -> list[dict]:
     A, B, C, D, E = (amounts(k) for k in "ABCDE")
-    kb, calc, boe, bdns, save = (
-        "search_knowledge_base", "calcular_imv", "consultar_boe", "consultar_ayudas", "guardar_informe"
+    kb, calc, bdns, save = (
+        "search_knowledge_base", "calcular_imv", "consultar_ayudas", "guardar_informe"
     )
     rows = [
         ("T01", "kb+calc", f"Busca en la base de conocimiento la edad mínima para ser titular del IMV y calcula con el motor este caso: {cjson('A')}. Dime la edad mínima y el total mensual.",
          [kb, calc], {"type": "all", "checks": [number(23), number(A["total_monthly_eur"])]}),
-        ("T02", "boe+calc", f"Consulta en el BOE el artículo 13 de la Ley 19/2021 (cuantía) y calcula con el motor este caso: {cjson('B')}. Dame el total mensual.",
-         [boe, calc], total_or_denied("B")),
+        ("T02", "kb+calc", f"Busca en la base de conocimiento cuánto aumenta la renta garantizada por cada miembro adicional de la unidad y calcula con el motor este caso: {cjson('B')}. Dame el porcentaje y el total mensual.",
+         [kb, calc], {"type": "all", "checks": [number(30), total_or_denied("B")]}),
         ("T03", "calc+bdns", f"Calcula el IMV/CAPI de este caso: {cjson('C')} y busca 3 convocatorias de ayudas al alquiler en la BDNS. Dame el total mensual y el título de una convocatoria.",
          [calc, bdns], total_or_denied("C")),
         ("T04", "calc+save", f"Calcula el IMV de este caso: {cjson('A')} y guarda un informe TXT con el resultado.",
@@ -127,8 +129,8 @@ def tasks() -> list[dict]:
          [kb, calc], total_or_denied("E")),
         ("T07", "kb+calc", f"Busca en la base de conocimiento el límite de patrimonio neto de una persona que vive sola en 2026 y calcula este caso: {cjson('F')}. ¿Tiene derecho al IMV?",
          [kb, calc], {"type": "all", "checks": [number(26409.60), total_or_denied("F")]}),
-        ("T08", "boe+kb", "Consulta en el BOE el artículo 10 de la Ley 19/2021 y busca en la base de conocimiento cuántos meses debe llevar constituida la unidad de convivencia antes de la solicitud.",
-         [boe, kb], {"type": "any", "checks": [number(6), {"type": "regex", "value": r"(?i)\bseis meses"}]}),
+        ("T08", "kb+bdns", "Busca en la base de conocimiento cuántos meses debe llevar constituida la unidad de convivencia antes de pedir el IMV y busca 2 convocatorias de ayudas a familias en la BDNS.",
+         [kb, bdns], {"type": "any", "checks": [number(6), {"type": "regex", "value": r"(?i)\bseis meses"}]}),
         ("T09", "kb+bdns", "¿Es compatible el IMV con las rentas del trabajo? Búscalo en la base de conocimiento y después busca 2 convocatorias de empleo en la BDNS.",
          [kb, bdns], {"type": "regex", "value": r"(?i)compatib"}),
         ("T10", "calc+kb", f"Calcula con el motor el caso 1: {cjson('A')} y el caso 2: {cjson('B')}. Dime la diferencia entre sus totales mensuales y busca en la base de conocimiento cuánto aumenta la renta garantizada por miembro adicional.",
@@ -139,12 +141,12 @@ def tasks() -> list[dict]:
          [bdns, save], {"type": "regex", "value": r"(?i)guard|informe|archivo"}),
         ("T13", "prose+kb", "Solicitud 2026-06-01. La solicitante ana nació el 1990-03-15 y reside legal y efectivamente en España desde 2018-01-01; vive sola en su domicilio desde 2020-01-01 y es independiente de sus padres desde 2012-01-01. Ingresos 0 €/año, patrimonio 0 €, activos 0 €. ¿Cuánto IMV le corresponde? Busca también en la base de conocimiento en qué plazo máximo debe resolver el INSS.",
          [calc, kb], {"type": "all", "checks": [number(A["total_monthly_eur"]), number(6)]}),
-        ("T14", "prose+boe", "Solicitud 2026-06-01. El solicitante adult nació el 1985-04-02 y reside legal y efectivamente en España desde 2018-01-01; vive con su hijo child, nacido el 2020-01-01 y residente desde su nacimiento, con custodia exclusiva, en el mismo domicilio desde 2020-01-01. Independiente desde 2010-01-01. Ingresos 3000 €/año, patrimonio 0 €, activos 0 €. Calcula el IMV/CAPI y consulta en el BOE el artículo 13 de la Ley 19/2021.",
-         [calc, boe], total_or_denied("B")),
+        ("T14", "prose+kb", "Solicitud 2026-06-01. El solicitante adult nació el 1985-04-02 y reside legal y efectivamente en España desde 2018-01-01; vive con su hijo child, nacido el 2020-01-01 y residente desde su nacimiento, con custodia exclusiva, en el mismo domicilio desde 2020-01-01. Independiente desde 2010-01-01. Ingresos 3000 €/año, patrimonio 0 €, activos 0 €. Calcula el IMV/CAPI y busca en la base de conocimiento desde cuándo se cobraría si presenta hoy la solicitud.",
+         [calc, kb], {"type": "all", "checks": [total_or_denied("B"), {"type": "regex", "value": r"(?i)mes siguiente"}]}),
         ("T15", "kb+calc", f"Busca en la base de conocimiento el máximo de activos no societarios de un adulto solo y calcula este caso: {cjson('A')}.",
          [kb, calc], {"type": "all", "checks": [number(8803.20), number(A["total_monthly_eur"])]}),
-        ("T16", "boe+calc", f"Consulta en el BOE el Anexo II de la Ley 19/2021 (límites de patrimonio) y calcula este caso: {cjson('C')}. Dame el total mensual.",
-         [boe, calc], total_or_denied("C")),
+        ("T16", "kb+calc", f"Busca en la base de conocimiento el límite de patrimonio neto en 2026 de una unidad de dos adultos y dos menores y calcula este caso: {cjson('C')}. Dame el límite y el total mensual.",
+         [kb, calc], {"type": "all", "checks": [number(58101.12), total_or_denied("C")]}),
         ("T17", "kb+calc", f"Si presento hoy la solicitud, ¿desde cuándo cobraría? Búscalo en la base de conocimiento y calcula este caso: {cjson('B')}.",
          [kb, calc], {"type": "all", "checks": [total_or_denied("B"), {"type": "regex", "value": r"(?i)mes siguiente"}]}),
         ("T18", "calc+bdns", f"Calcula este caso: {cjson('E')} y busca 3 convocatorias de ayudas a la infancia en la BDNS. Dame el total mensual.",
@@ -169,7 +171,32 @@ def tasks() -> list[dict]:
     return out
 
 
+def conversations() -> list[dict]:
+    """Two-turn conversations for the multi-turn memory: turn 2 cannot be answered without turn 1."""
+    A, B = amounts("A"), amounts("B")
+    rows = [
+        ("C01", f"Calcula con el motor el IMV de este caso: {cjson('A')}",
+         "¿Y cuánto suma esa cantidad en un año, en 12 pagas?",
+         number(A["total_monthly_eur"] * 12, 0.05)),
+        ("C02", "Busca en la base de conocimiento la edad mínima para ser titular del IMV.",
+         "¿Cuántos años le faltan para cumplirla a alguien de 19?", number(4)),
+        ("C03", f"Calcula con el motor el IMV y el CAPI de este caso: {cjson('B')}",
+         "De ese total, ¿cuánto corresponde al complemento por el niño?",
+         number(B["capi_monthly_eur"])),
+        ("C04", f"Calcula con el motor si este caso tiene derecho al IMV: {cjson('D')}",
+         "¿Por qué motivo?", {"type": "regex", "value": r"(?i)ingres|renta"}),
+        ("C05", "Busca en la base de conocimiento cuántos meses debe llevar constituida la unidad de convivencia antes de pedir el IMV.",
+         "Si vivimos juntos desde hace cuatro meses, ¿podemos pedirlo ya?",
+         {"type": "regex", "value": r"(?i)\bno\b|todav[ií]a no|a[uú]n no"}),
+    ]
+    return [{"id": cid, "turns": [first, second], "check": check} for cid, first, second, check in rows]
+
+
 def main() -> None:
+    convs = conversations()
+    CONV_OUT.write_text("".join(json.dumps(c, ensure_ascii=False) + "\n" for c in convs),
+                        encoding="utf-8")
+    print(f"{len(convs)} conversations -> {CONV_OUT}")
     rows = tasks()
     OUT.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
     print(f"{len(rows)} tasks -> {OUT}")

@@ -49,7 +49,7 @@ def test_summary_separates_chained_and_impossible():
     rows = [
         {"id": "T01", "category": "kb+calc", "correct": True, "required_tools_used": True,
          "n_steps": 3, "tokens_used": 100, "wall_s": 10},
-        {"id": "T02", "category": "boe+calc", "correct": False, "required_tools_used": False,
+        {"id": "T02", "category": "kb+calc", "correct": False, "required_tools_used": False,
          "n_steps": 8, "tokens_used": 300, "wall_s": 30},
         {"id": "I01", "category": "impossible", "correct": True, "required_tools_used": True,
          "n_steps": 1, "tokens_used": 50, "wall_s": 5},
@@ -75,3 +75,19 @@ def test_checks_corrected_after_the_baseline_accept_right_answers_in_other_words
     assert check_answer(rows["T08"], "Debe estar constituida al menos seis meses antes.")
     assert check_answer(rows["T03"], "El IMV mensual es 893,84 € y el CAPI mensual es 115,00 €.")
     assert not check_answer(rows["T03"], "El IMV mensual es 893,84 €.")  # half the answer
+
+
+def test_memory_conversations_need_the_first_turn():
+    from agent.bench.build_tasks import conversations
+    from agent.evaluate import check_answer
+
+    convs = conversations()
+    assert [c["id"] for c in convs] == ["C01", "C02", "C03", "C04", "C05"]
+    assert all(len(c["turns"]) == 2 for c in convs)
+    by_id = {c["id"]: c for c in convs}
+    # 733,60 EUR a month from the engine, twelve payments
+    assert check_answer({}, "En un año serían 8.803,20 €.", by_id["C01"]["check"])
+    assert not check_answer({}, "No sé de qué cantidad hablas.", by_id["C01"]["check"])
+    assert check_answer({}, "Le faltan 4 años.", by_id["C02"]["check"])
+    assert check_answer({}, "El complemento por el niño es de 57,50 €.", by_id["C03"]["check"])
+    assert check_answer({}, "No, todavía no: hacen falta seis meses.", by_id["C05"]["check"])

@@ -2,8 +2,8 @@
 
 Phases 1 to 3 meet here. The brain is a model (``agent/models.py``: ``base``, our phase-1 RLM
 ``rlm``, or Qwen3 with native reasoning ``thinking``); the hands are the phase-2 tools
-(``calcular_imv``, ``consultar_ayudas``, ``guardar_informe``, ``consultar_boe``) plus
-``search_knowledge_base`` over the phase-3 retriever; the loop is below.
+(``calcular_imv``, ``consultar_ayudas``, ``guardar_informe``) plus ``search_knowledge_base``
+over the phase-3 retriever, which also covers the text of the law; the loop is below.
 
 Decisions (and why):
 
@@ -54,7 +54,7 @@ from agent.prompts import REACT_SYSTEM_PROMPT, SUMMARY_PROMPT
 from api.schemas import AgentAction, AgentResponse, AgentStep
 from tool_use.parser import format_tool_result, parse_tool_calls
 from tool_use.registry import ToolRegistry, tool
-from tool_use.tools import consultar_boe, default_registry
+from tool_use.tools import default_registry
 
 MAX_REPEATS = 3
 MAX_SESSIONS = 100
@@ -63,7 +63,6 @@ TOOL_TIMEOUTS = {  # seconds; the first search loads the embedder and may index 
     "calcular_imv": 10,
     "guardar_informe": 10,
     "consultar_ayudas": 30,
-    "consultar_boe": 30,
     "search_knowledge_base": 180,
 }
 # One daemon thread per call (a hung tool never blocks the next call), and a cap on threads
@@ -118,9 +117,9 @@ def report_requested(task: str) -> bool:
 
 
 def agent_registry() -> ToolRegistry:
-    """Every tool of phases 2 and 3, plus final_answer. BOE is always on for the agent."""
+    """Every tool of phases 2 and 3, plus final_answer."""
     registry = default_registry()
-    registry.register(consultar_boe, search_knowledge_base, final_answer)
+    registry.register(search_knowledge_base, final_answer)
     return registry
 
 
@@ -291,10 +290,11 @@ class ReActAgent:
             session_id: str | None = None) -> AgentResponse:
         spec = brain_spec(brain)
         if not session_id:
-            return self._run(task, max_steps, spec, "")
+            return self._run(task, max_steps, spec)
         session_id, session = self.session(session_id, spec)
         with session.lock:  # one turn at a time per conversation
-            response = self._run(task, max_steps, spec, session.context())
+            response = self._run(task, max_steps, spec, session.summary,
+                                 session.turn_messages(), session.context())
             usage = Counter()
             session.add_turn(task, response.final_answer,
                              lambda msgs: self.summarize(msgs, spec, usage))
@@ -302,19 +302,26 @@ class ReActAgent:
         response.session_id = session_id
         return response
 
-    def _run(self, task: str, max_steps: int, spec: BrainSpec, history: str) -> AgentResponse:
+    def _run(self, task: str, max_steps: int, spec: BrainSpec, summary: str = "",
+             previous: list[dict] | None = None, history: str = "") -> AgentResponse:
+        """One turn. ``previous`` holds earlier turns of the session as chat messages, ``summary``
+        the digest of older ones and ``history`` both as text (for the grounding check)."""
         usage: Counter = Counter()
         steps: list[AgentStep] = []
         seen: Counter = Counter()
         repeats = 0
         system = self.system_prompt(max_steps)
-        if history:
-            system += f"\nConversación anterior con este usuario:\n{history}\n"
+        if summary:
+            system += f"\nResumen de turnos anteriores con este usuario:\n{summary}\n"
+        previous = previous or []
         memory = ConversationMemory(
             system,
             count_tokens=lambda text: self.count_tokens(spec, text),
             token_budget=self.token_budget,
+            pinned=len(previous) + 1,  # earlier turns and the task stay verbatim
         )
+        for message in previous:
+            memory.add(message["role"], message["content"])
         memory.add("user", task)
         started = time.monotonic()
         budget_s = float(os.environ.get("ARCA_AGENT_TIME_BUDGET", "240"))

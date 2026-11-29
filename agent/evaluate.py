@@ -123,6 +123,41 @@ def markdown(results: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def run_conversations(path: str, brains: list[str], max_steps: int, out: Path) -> dict:
+    """Multi-turn memory: turn 1 opens a session, turn 2 only has an answer if turn 1 is remembered."""
+    from agent.react_agent import ReActAgent
+
+    convs = [json.loads(line) for line in Path(path).read_text(encoding="utf-8").splitlines() if line.strip()]
+    agent = ReActAgent.from_env()
+    results = {}
+    for brain in brains:
+        rows = []
+        for conv in convs:
+            first, second = conv["turns"]
+            started = time.perf_counter()
+            one = agent.run(first, max_steps=max_steps, brain=brain, session_id="new")
+            two = agent.run(second, max_steps=max_steps, brain=brain, session_id=one.session_id)
+            row = {
+                "id": conv["id"], "turns": conv["turns"],
+                "answers": [one.final_answer, two.final_answer],
+                "correct": bool(two.succeeded) and check_answer({}, two.final_answer, conv["check"]),
+                "second_turn_tools": sorted(tools_used([s.model_dump() for s in two.steps])),
+                "tokens_used": one.tokens_used + two.tokens_used,
+                "wall_s": round(time.perf_counter() - started, 1),
+            }
+            rows.append(row)
+            print(f"memory:{brain} {conv['id']}: {'OK ' if row['correct'] else 'BAD'} "
+                  f"tools(turn 2)={','.join(row['second_turn_tools']) or '-'} | {two.final_answer[:120]!r}",
+                  flush=True)
+        results[f"memory:{brain}"] = {
+            "summary": {"n": len(rows), "correct": sum(r["correct"] for r in rows),
+                        "recomputed": sum(bool(r["second_turn_tools"]) for r in rows)},
+            "rows": rows,
+        }
+        out.write_text(json.dumps(results, indent=2, ensure_ascii=False, default=list))
+    return results
+
+
 def break_tool(registry, name: str):
     """Replace ``name`` with a copy that always fails like a dead HTTP service."""
     from dataclasses import replace
@@ -148,7 +183,19 @@ def main() -> None:
     parser.add_argument("--only", nargs="+", default=[], help="task ids to run")
     parser.add_argument("--break-tool", default="", help="tool that always fails")
     parser.add_argument("--tag", default="", help="suffix of the run name, e.g. @broken")
+    parser.add_argument("--conversations", default="",
+                        help="run the two-turn memory conversations (agent/bench/conversations.jsonl)")
     args = parser.parse_args()
+
+    if args.conversations:
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        results = run_conversations(args.conversations, args.brains, args.max_steps, out)
+        for key, res in results.items():
+            s = res["summary"]
+            print(f"{key}: {s['correct']}/{s['n']} conversations remember turn 1 "
+                  f"({s['recomputed']} called tools again in turn 2)")
+        return
 
     tasks = [
         json.loads(line)

@@ -186,7 +186,7 @@ def test_memory_policy_pins_the_task_trims_observations_and_survives_a_failed_su
     memory = ConversationMemory("sys", count_tokens=len, token_budget=50, keep_last=2)
     memory.add("user", "la tarea")
     memory.add("assistant", "a1")
-    memory.add("tool", "x" * 5000, name="consultar_boe")
+    memory.add("tool", "x" * 5000, name="search_knowledge_base")
     memory.add("assistant", "a2")
     memory.add("tool", "obs2", name="calcular_imv")
     shown = []
@@ -198,7 +198,7 @@ def test_memory_policy_pins_the_task_trims_observations_and_survives_a_failed_su
     assert memory.compress(summarize)
     assert memory.messages[0]["content"] == "la tarea" and len(memory.messages) == 3
     assert len(shown[1]["content"]) < 1600 and "recortada" in shown[1]["content"]
-    assert "consultar_boe" in memory.summary  # mechanical digest after the failure
+    assert "search_knowledge_base" in memory.summary  # mechanical digest after the failure
     assert memory.compressions == 1
 
 
@@ -265,11 +265,14 @@ def test_sessions_carry_previous_turns_into_the_next_run():
     assert first.session_id and len(first.session_id) >= 32  # issued by the server
     second = agent.run("¿Y si lo pide mañana?", max_steps=3, brain="base", session_id=first.session_id)
     assert second.session_id == first.session_id
-    system = agent.generator.seen[-1][0]["content"]
-    assert "Usuario: ¿Cuánto IMV para el caso A?" in system and "733,60" in system
+    # the previous turn reaches the model as real chat turns, before the new task
+    messages = agent.generator.seen[-1]
+    assert messages[1] == {"role": "user", "content": "¿Cuánto IMV para el caso A?"}
+    assert messages[2]["role"] == "assistant" and "733,60" in messages[2]["content"]
+    assert messages[3] == {"role": "user", "content": "¿Y si lo pide mañana?"}
     # another session starts clean, and a run without session keeps nothing
     agent.run("otra cosa", max_steps=3, brain="base", session_id="new")
-    assert "Conversación anterior" not in agent.generator.seen[-1][0]["content"]
+    assert [m["role"] for m in agent.generator.seen[-1]] == ["system", "user"]
     assert agent.run("sin sesión", max_steps=3, brain="base").session_id is None
 
 
