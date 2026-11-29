@@ -482,8 +482,8 @@ fragmentos.
   procedimiento, más que la generación.
 - **La métrica de citas relevantes es un mínimo.** En g05 y g45 la respuesta es correcta y cita
   un fragmento que dice lo mismo con otras palabras, pero no es el anotado.
-- **No hemos ejecutado las ablaciones** de la instrucción de la consulta ni del tokenizador de
-  BM25.
+- **Quedan pendientes las ablaciones** de la instrucción de la consulta y del tokenizador de
+  BM25. Se hicieron el 2026-11-29.
 
 ---
 
@@ -514,3 +514,50 @@ contenía la respuesta:
 que repetir en la DGX las medidas de recuperación (troceado, λ y fallos). Aprovechamos esa
 ejecución para lanzar las ablaciones de la instrucción de la consulta y del tokenizador de
 BM25.
+
+---
+
+### 2026-11-29 · Fase 3 · Ablaciones de instrucción y tokenizador, y configuración final
+
+**Qué queríamos saber.** Si la instrucción de la consulta y la tokenización de BM25 que traíamos
+por defecto eran las adecuadas.
+
+**Qué hicimos.** Repetimos todas las medidas con el conjunto validado y lanzamos dos
+ablaciones:
+- `rag.evaluate instructions`: recuperador denso con cinco instrucciones de consulta, sin
+  tocar los fragmentos;
+- `rag.evaluate tokenizer`: BM25 con dos tokenizaciones.
+
+**Qué pasó.**
+- **Instrucción** (MRR del denso):
+  - sin instrucción, 0,519;
+  - jurídica en español, 0,500, la mejor en R@1 (0,38);
+  - genérica, 0,490;
+  - la que usábamos, en inglés, 0,462;
+  - jurídica en inglés, 0,439.
+- **Tokenizador:** quitar acentos y palabras vacías empeora BM25 (Recall@5 de 0,45 a 0,40).
+- **λ con la instrucción en español:** el mejor pasa a ser 0,2, con MRR 0,557 (0,530 con
+  validación cruzada) frente al 0,494 de antes.
+- **Respuestas, comparadas con la configuración anterior:**
+
+  | Métrica | Antes | Ahora |
+  |---|---:|---:|
+  | Responde | 78 % | 82 % |
+  | Cita un fragmento relevante | 48 % | 56 % |
+  | Cifras respaldadas por lo citado | 89 % | 91 % |
+  | Se abstiene sin respuesta | 7 de 8 | 6 de 8 |
+
+**Qué concluimos.**
+- **Configuración final:**
+  - instrucción jurídica en español;
+  - λ = 0,2;
+  - troceado recursivo 800/100;
+  - tokenizador simple de BM25;
+  - umbral de «no lo sé» desactivado.
+- **Sobre la instrucción:** la jurídica en español queda a una pregunta de no usar instrucción.
+  La preferimos porque mantiene la consulta *instruction-aware*. Las instrucciones en inglés
+  son las peores con un corpus en español. Las dos elecciones, instrucción y λ, se hicieron con
+  las mismas 50 preguntas con que se evalúa: las cifras son optimistas.
+- **Un fallo nuevo de la generación:** en 3 o 4 preguntas, en todas las configuraciones, la
+  respuesta es solo una lista de citas, sin texto. La comprobación de citas no lo detecta. Una
+  salvaguarda que lo trate como una respuesta vacía sería el siguiente paso.

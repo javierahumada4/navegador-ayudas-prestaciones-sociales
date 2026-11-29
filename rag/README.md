@@ -56,9 +56,10 @@ fragmentos de tamaño parecido a los del recursivo hay que subir el umbral a 0,6
 [`retriever.py`](retriever.py) implementa tres recuperadores con la misma interfaz:
 
 - **BM25:** palabras clave (`rank_bm25`).
-- **Denso:** [Qwen3-Embedding-0.6B](embed.py) con una instrucción en la consulta («Given a user
-  question, retrieve the passages from the knowledge base that answer it»). Los fragmentos se
-  codifican sin instrucción. El almacén es una búsqueda exacta en NumPy guardada en
+- **Denso:** [Qwen3-Embedding-0.6B](embed.py) con una instrucción en la consulta: «Dada una
+  pregunta sobre el ingreso mínimo vital, recupera el artículo de la norma que la responde».
+  La elegimos con una ablación (ver los resultados). Los fragmentos se codifican sin
+  instrucción. El almacén es una búsqueda exacta en NumPy guardada en
   `rag/index/`, que solo se reconstruye si cambia el corpus o el troceado.
   - Con unos 1.000 vectores, la búsqueda exacta es instantánea, así que un índice aproximado
     como Chroma solo añadiría complejidad.
@@ -120,8 +121,15 @@ El detalle está en `EXPERIMENTS.md`.
 
 ## Resultados
 
-Todas las cifras son sobre las 50 preguntas, con profundidad 20. Las ha generado
-[`evaluate.py`](evaluate.py) en la DGX.
+Todas las cifras son sobre las 50 preguntas del conjunto validado, con profundidad 20. Las ha
+generado [`evaluate.py`](evaluate.py) en la DGX.
+
+**Configuración final:**
+- troceado recursivo 800/100;
+- consulta con la instrucción jurídica en español;
+- híbrido con λ = 0,2;
+- sin umbral de «no lo sé»;
+- los 5 mejores fragmentos.
 
 ### Troceado
 
@@ -129,117 +137,159 @@ Recall@5 / MRR con λ = 0,4:
 
 | Troceado | Fragmentos | Media (car.) | BM25 | Denso | Híbrido |
 |---|---:|---:|---|---|---|
-| **Recursivo 800/100** | 1096 | 559 | 0,43 / 0,28 | **0,70** / 0,46 | **0,70 / 0,48** |
-| Recursivo 1200/150 | 707 | 868 | 0,47 / 0,31 | 0,64 / 0,46 | 0,68 / 0,47 |
-| Semántico 0,65 / 1000 | 1344 | 450 | 0,39 / 0,29 | 0,61 / 0,42 | 0,67 / 0,43 |
+| **Recursivo 800/100** | 1096 | 559 | 0,45 / 0,30 | **0,68 / 0,50** | **0,72 / 0,53** |
+| Recursivo 1200/150 | 707 | 868 | 0,47 / 0,32 | 0,63 / 0,44 | 0,59 / 0,46 |
+| Semántico 0,65 / 1000 | 1344 | 450 | 0,39 / 0,29 | 0,60 / 0,42 | 0,59 / 0,45 |
 
 - **El recursivo 800/100 es el mejor con el denso y el híbrido.** Con validación cruzada, su MRR
-  también es el mejor (0,455 frente a 0,438 del 1200/150).
+  también es el mejor: 0,530 frente a 0,440 del 1200/150.
 - **El semántico no gana a ninguno.** Nuestra hipótesis: el texto legal ya viene estructurado
   en artículos y apartados, y el recursivo, que corta por párrafos, aprovecha esa estructura
   sin coste. Agrupar por cercanía semántica mezcla apartados vecinos que hablan de cosas
   distintas.
 
+### Instrucción de la consulta
+
+Recuperador denso con el recursivo 800/100. Los fragmentos se codifican siempre igual; solo
+cambia el texto que precede a la pregunta.
+
+| Instrucción | R@1 | R@5 | MRR |
+|---|---:|---:|---:|
+| Ninguna | 0,36 | **0,74** | **0,519** |
+| **Jurídica en español** («Dada una pregunta sobre el ingreso mínimo vital, recupera el artículo de la norma que la responde») | **0,38** | 0,68 | 0,500 |
+| Genérica de búsqueda web, en inglés | 0,33 | 0,68 | 0,490 |
+| «Given a user question, retrieve the passages…», la que usábamos antes | 0,29 | 0,70 | 0,462 |
+| Jurídica en inglés | 0,26 | 0,66 | 0,439 |
+
+- **Las dos instrucciones en inglés que hablan de la tarea son las peores.** La misma
+  instrucción jurídica, escrita en el idioma del corpus, sube el MRR de 0,439 a 0,500.
+- **Sin instrucción y con la jurídica en español quedan a una pregunta de distancia.** Elegimos
+  la jurídica en español porque mantiene la consulta *instruction-aware*, que es como está
+  pensado Qwen3-Embedding, y es la mejor en R@1.
+- **La elección está inflada.** La instrucción se eligió con las mismas 50 preguntas con que se
+  evalúa, sin validación cruzada.
+
 ### λ del híbrido
 
-Recursivo 800/100. λ es el peso de BM25: λ = 0 es solo denso y λ = 1 es solo BM25.
+Recursivo 800/100 e instrucción en español. λ es el peso de BM25: λ = 0 es solo denso y λ = 1
+es solo BM25.
 
 | λ | R@1 | R@3 | R@5 | R@10 | MRR |
 |---|---:|---:|---:|---:|---:|
-| 0,0 | 0,31 | 0,60 | 0,70 | 0,74 | 0,473 |
-| **0,1** | 0,33 | 0,60 | **0,70** | 0,74 | **0,492** |
-| 0,2 | 0,31 | 0,62 | 0,68 | 0,74 | 0,484 |
-| 0,3 | 0,27 | 0,64 | 0,68 | 0,78 | 0,471 |
-| 0,4 | 0,31 | 0,62 | 0,70 | 0,80 | 0,480 |
-| 0,5 | 0,27 | 0,54 | 0,64 | 0,76 | 0,426 |
-| 0,7 | 0,20 | 0,35 | 0,51 | 0,70 | 0,346 |
-| 1,0 | 0,18 | 0,29 | 0,43 | 0,50 | 0,282 |
+| 0,0 | 0,39 | 0,62 | 0,68 | 0,76 | 0,510 |
+| 0,1 | 0,37 | 0,64 | 0,68 | 0,76 | 0,511 |
+| **0,2** | **0,43** | 0,64 | 0,70 | 0,78 | **0,557** |
+| 0,3 | 0,41 | 0,64 | 0,68 | 0,78 | 0,535 |
+| 0,4 | 0,39 | 0,64 | 0,72 | 0,78 | 0,531 |
+| 0,5 | 0,35 | 0,64 | 0,70 | 0,78 | 0,506 |
+| 0,7 | 0,24 | 0,41 | 0,55 | 0,72 | 0,384 |
+| 1,0 | 0,20 | 0,31 | 0,45 | 0,52 | 0,298 |
 
-- **Elegimos λ = 0,1, el mejor MRR.**
+- **Elegimos λ = 0,2, el mejor MRR.**
 - **Cuánto se infla al elegir con las mismas preguntas:** con validación cruzada de 5
-  particiones (λ elegido en 4 y medido en la quinta), el MRR es 0,455.
-- **Entre 0 y 0,4 la diferencia es de una o dos preguntas.** A partir de 0,5 empeora
-  claramente. Con preguntas realistas, BM25 aporta poco y el híbrido es casi el denso.
+  particiones (λ elegido en 4 y medido en la quinta), el MRR es 0,530.
+- **Un poco de BM25 ayuda, mucho estropea.** Entre 0,2 y 0,4 el híbrido mejora al denso sobre
+  todo en el primer puesto. Nuestra hipótesis: BM25 desempata a favor del fragmento que repite
+  los términos de la pregunta. A partir de 0,5 empeora claramente.
+
+### Tokenizador de BM25
+
+| Tokenizador | R@5 | MRR |
+|---|---:|---:|
+| **Minúsculas y `\w+`** | **0,45** | **0,299** |
+| Sin acentos y sin palabras vacías | 0,40 | 0,286 |
+
+**Quitar acentos y palabras vacías empeora,** así que mantenemos el tokenizador simple. Nuestra
+hipótesis: en textos legales, palabras de la lista de vacías como «no», «sin» o «desde» cambian
+el sentido, y sin ellas BM25 confunde una regla con su excepción.
 
 ### Preguntas formales frente a coloquiales
 
-Recall@5 con el recursivo 800/100:
+Recall@5 con la configuración final:
 
 | Estilo | Preguntas | BM25 | Denso | Híbrido |
 |---|---:|---:|---:|---:|
-| Formal | 26 | 0,62 | 0,73 | 0,73 |
-| Coloquial | 24 | **0,25** | 0,67 | 0,67 |
+| Formal | 26 | 0,62 | 0,69 | 0,73 |
+| Coloquial | 24 | **0,29** | 0,67 | 0,67 |
 
 **BM25 solo funciona cuando la pregunta usa las palabras de la ley.** Lo confirma la revisión
 del conjunto dorado: al reescribir diez preguntas como las haría un usuario, BM25 bajó de 0,51 a
-0,43 de Recall@5, mientras que el denso pasó de 0,68 a 0,70.
+0,43 de Recall@5, mientras que el denso apenas cambió (de 0,68 a 0,70).
 
 ### Umbral de «no lo sé»
 
-La idea es comparar el coseno del mejor fragmento con un mínimo. Con el recursivo 800/100:
+La idea es comparar el coseno del mejor fragmento con un mínimo. Con la configuración final:
 
 | | Mínimo | Percentil 10 | Mediana | Máximo |
 |---|---:|---:|---:|---:|
-| 50 preguntas con respuesta | 0,469 | 0,585 | 0,701 | |
-| 8 preguntas sin respuesta | | | 0,677 | 0,709 |
+| 50 preguntas con respuesta | 0,562 | 0,624 | 0,736 | |
+| 8 preguntas sin respuesta | | | 0,699 | 0,732 |
 
 **El coseno no separa los dos grupos,** porque las preguntas sin respuesta son del mismo dominio
 y se parecen al corpus tanto como las que sí la tienen. El primer umbral que rechaza alguna
-(0,56) rechaza 1 de 8 y pierde 2 de 50. **Lo dejamos desactivado:** la abstención la deciden el
+(0,58) rechaza 1 de 8 y pierde 1 de 50. **Lo dejamos desactivado:** la abstención la deciden el
 modelo y la comprobación de citas.
 
 ### Respuestas
 
-Configuración elegida: recursivo 800/100, λ = 0,1, sin umbral y con los 5 mejores fragmentos.
-Al lado, la configuración anterior: 1200/150, λ = 0,4 y umbral 0,54.
+Configuración final, frente a la que usábamos antes de las ablaciones (instrucción en inglés y
+λ = 0,1), con el mismo conjunto validado:
 
-| Métrica | Elegida | Anterior |
+| Métrica | Final | Antes |
 |---|---:|---:|
 | El fragmento relevante está entre los recuperados | 0,70 | 0,70 |
-| Responde, en lugar de abstenerse (50 con respuesta) | **0,78** | 0,74 |
-| Cita un fragmento relevante | **0,48** | 0,46 |
-| Cifras de la respuesta que aparecen en lo citado | 0,89 | 0,89 |
-| Se abstiene en las 8 sin respuesta | 0,875 | 0,875 |
-| Citas inventadas eliminadas | 1 | 2 |
-| Reintentos / abstenciones forzadas | 3 / 1 | 4 / 3 |
+| Responde, en lugar de abstenerse (50 con respuesta) | **0,82** | 0,78 |
+| Cita un fragmento relevante | **0,56** | 0,48 |
+| Cifras de la respuesta que aparecen en lo citado | **0,91** | 0,89 |
+| Se abstiene en las 8 sin respuesta | 0,75 | **0,875** |
+| Citas inventadas eliminadas | 0 | 1 |
+| Reintentos / abstenciones forzadas | 2 / 0 | 3 / 1 |
+
+- **La configuración final cita bien más a menudo:** de 24 respuestas a 28. Responde más,
+  inventa menos citas y necesita menos reintentos.
+- **A cambio, se abstiene una vez menos** con las preguntas que no tienen respuesta: falla 2
+  de 8 en lugar de 1.
 
 Comprobación automática de las citas: **ninguna cita de la respuesta final apunta a un
 fragmento que no exista.** Las inventadas se eliminan antes de responder.
 
 ## Dónde falla
 
-**Lo que más pesa es la recuperación.** De las 11 abstenciones en preguntas con respuesta, 7 son
+**Lo que más pesa es la recuperación.** De las 9 abstenciones en preguntas con respuesta, 7 son
 correctas: el fragmento relevante no estaba entre los recuperados, así que abstenerse era lo
 honesto. Las preguntas que el híbrido no encuentra entre los 5 primeros son sobre todo
 coloquiales, o de procedimiento: g23 «¿Dónde tengo que pedir el IMV?», g24 «Pedí el IMV hace
-meses y no me contestan…», g41, g46 y g48.
+meses y no me contestan…», g26, g44 y g46.
 
 **Casos concretos:**
 
 1. **Confunde dos normas casi iguales** (g34 y g35). Las vocalías de la Comisión de seguimiento
    y del Consejo consultivo están en dos reales decretos con texto casi idéntico, y ninguno
    aparece entre los 5 primeros. El sistema se abstiene en vez de inventar.
-2. **Lee mal una tabla** (g20). Pregunta el límite de patrimonio de una persona sola en 2026 y
-   responde 52.819,20 €, que es la fila de dos adultos de la misma tabla. Lo correcto es
-   26.409,60 €. La métrica de cifras no lo detecta, porque el número sí aparece en el
-   fragmento citado.
-3. **Mezcla límites** (g21). A la pregunta por el máximo de activos responde 16.614 €, que es el
-   límite de patrimonio de 2020 del anexo II.
-4. **Se abstiene teniendo la respuesta** (g02). Recupera el fragmento con la edad mínima de 23
-   años, pero ante «Tengo 21 años, ¿puedo pedirlo?» responde «No lo sé». Hay 4 casos así.
-5. **Responde una pregunta fuera del corpus con un fragmento que no viene al caso.** Para «¿Qué
-   ayudas hay para el alquiler de jóvenes?» cita los requisitos del CAPI. Es la única de las 8
-   preguntas sin respuesta en la que no se abstiene.
+2. **Lee la tabla equivocada** (g20). Pregunta el límite de patrimonio de una persona sola en
+   2026, y la respuesta es una fila copiada de la tabla de activos: «Un adulto solo | 52.819,20
+   €». Lo correcto es 26.409,60 €. La métrica de cifras no lo detecta, porque el número sí está
+   en el fragmento citado.
+3. **Se abstiene teniendo la respuesta** (g02). Recupera el fragmento con la edad mínima de 23
+   años, pero ante «Tengo 21 años, ¿puedo pedirlo?» responde «No lo sé». Pasa también en g41.
+4. **Responde a preguntas fuera del corpus con fragmentos que no vienen al caso.**
+   - Para «¿Qué requisitos exige la Renta Valenciana de Inclusión?» describe los requisitos del
+     IMV.
+   - Para las ayudas al alquiler de jóvenes copia filas de las tablas del CAPI.
 
-**La métrica de citas relevantes se queda corta.** En g05 y g45, la respuesta es correcta y cita
-un fragmento que dice lo mismo con otras palabras, pero no es el de la evidencia anotada. El
-0,48 es, por tanto, un mínimo.
+   Son las 2 de las 8 preguntas sin respuesta en las que no se abstiene.
+5. **Responde solo con citas** (g05, g16, g22 y g45). La respuesta es una lista de ids de
+   fragmento, sin texto. Pasa en 3 o 4 preguntas en todas las configuraciones que hemos medido.
+   La comprobación de citas no lo detecta porque las citas existen. Además, en g16 y g45 la cita
+   es relevante, así que la métrica cuenta estas respuestas como buenas.
 
-## Lo que no hemos medido
+**La métrica de citas relevantes se equivoca en los dos sentidos:**
+- **Puede quedarse corta:** una respuesta correcta que cita un fragmento equivalente, pero
+  distinto del anotado, cuenta como fallo.
+- **Puede pasarse:** cuenta como buena una respuesta que es solo una cita, sin texto (g16 y
+  g45), y no ve si el número viene de la fila equivocada de una tabla (g20).
 
-Las ablaciones de la instrucción de la consulta y del tokenizador de BM25 están implementadas
-(`evaluate.py instructions` y `evaluate.py tokenizer`), pero no las hemos ejecutado. Por eso
-usamos la instrucción por defecto y el tokenizador simple: minúsculas y `\w+`.
+El 0,56 hay que leerlo como una aproximación.
 
 ## Cómo ejecutarlo
 
@@ -248,6 +298,8 @@ uv sync --extra train --extra rag
 RUN="uv run --extra train --extra rag"
 $RUN python -m rag.gold audit                       # cada evidencia aparece en el corpus
 $RUN python -m rag.evaluate chunking --specs recursive:800:100 recursive:1200:150 semantic:0.65:1000
+$RUN python -m rag.evaluate instructions            # ablación de la instrucción de la consulta
+$RUN python -m rag.evaluate tokenizer               # ablación del tokenizador de BM25
 $RUN python -m rag.evaluate lambda                  # barrido de λ con validación cruzada
 $RUN python -m rag.evaluate calibrate               # coseno con y sin respuesta
 $RUN python -m rag.evaluate failures                # qué preguntas falla cada recuperador
@@ -268,7 +320,7 @@ código con `ARCA_RAG_CHUNKING`, `ARCA_RAG_LAMBDA`, `ARCA_RAG_MIN_SCORE` y `ARCA
 | `fetch_corpus.py`, `corpus/` | Descarga y snapshot del corpus, con manifiesto y licencias |
 | `ingest.py` | Lee el corpus como documentos con id y fuente |
 | `chunking.py` | Troceado recursivo y semántico |
-| `embed.py` | Qwen3-Embedding con instrucción en la consulta |
+| `embed.py` | Qwen3-Embedding con la instrucción jurídica en español en la consulta |
 | `retriever.py` | BM25, denso con almacén NumPy e híbrido |
 | `generate.py` | Pipeline detrás de `/rag`: recuperación, prompt, citas y abstención |
 | `gold.py`, `gold/` | Conjunto dorado, auditoría y resolución de evidencias a fragmentos |

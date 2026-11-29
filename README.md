@@ -43,12 +43,12 @@ fichero y explicación correctos.
 | Qwen3-1.7B base | **0,750** | 0,150 |
 | Qwen3-1.7B + LoRA GRPO | 0,650 | 0,125 |
 
-**Fase 3.** 50 preguntas sobre la normativa del IMV, con la configuración elegida (troceado
-recursivo 800/100 y λ = 0,1):
+**Fase 3.** 50 preguntas sobre la normativa del IMV, validadas por el equipo. Configuración
+elegida: troceado recursivo 800/100, instrucción de consulta en español y λ = 0,2.
 
 | Recall@5 | MRR | Responde | Cita un fragmento relevante | Se abstiene sin respuesta |
 |---:|---:|---:|---:|---:|
-| 0,70 | 0,49 | 0,78 | 0,48 | 7 de 8 |
+| 0,70 | 0,56 | 0,82 | 0,56 | 6 de 8 |
 
 El análisis de cada resultado, con sus fallos, está en el README de cada fase. El registro
 fechado de lo que hemos probado está en [`EXPERIMENTS.md`](EXPERIMENTS.md).
