@@ -15,6 +15,62 @@ ICAI, 2026-2027). Está construida sobre la plantilla ARCA. El enunciado está e
 > Las cuantías son una **simulación orientativa** sobre casos normalizados, no una resolución
 > de la Seguridad Social.
 
+## Arquitectura
+
+Cada fase es un endpoint de la API y funciona sola. El agente de la fase 4 las une: usa el
+modelo de la fase 1 como cerebro, llama a las herramientas de la fase 2 y consulta la normativa
+con el recuperador de la fase 3. Un motor de reglas determinista etiqueta y verifica los datos
+de la fase 1, y es también lo que ejecuta `calcular_imv`, así que ninguna cuantía sale del
+modelo.
+
+```mermaid
+flowchart TD
+    API["API FastAPI<br/>/reasoning · /tools · /rag · /agent"]
+    AG["Fase 4 · Agente ReAct<br/>bucle con límites, memoria y tres cerebros"]
+    F1["Fase 1 · Razonamiento<br/>Qwen3-1.7B + LoRA SFT y GRPO"]
+    F2["Fase 2 · Herramientas<br/>calcular_imv · consultar_ayudas · guardar_informe"]
+    F3["Fase 3 · Conocimiento<br/>Ley 19/2021 y normativa del IMV<br/>BM25 + denso, respuestas con citas"]
+    M["Motor IMV/CAPI 2026<br/>oráculo determinista"]
+    BDNS[("BDNS<br/>API pública")]
+
+    API --> AG
+    API -.-> F1 & F2 & F3
+    AG -- cerebro --> F1
+    AG -- herramientas --> F2
+    AG -- search_knowledge_base --> F3
+    F1 -- etiquetas y verificador --> M
+    F2 -- calcular_imv --> M
+    F2 -- consultar_ayudas --> BDNS
+```
+
+Las flechas discontinuas son los endpoints de cada fase por separado.
+
+## Demo
+
+Una tarea del banco de la fase 4 (T01) pide a `/agent` dos datos de fuentes distintas: uno de
+la normativa y otro del motor. Con la API levantada:
+
+```bash
+curl -s http://localhost:8000/agent -H 'Content-Type: application/json' -d '{
+  "brain": "rlm",
+  "task": "Busca en la base de conocimiento la edad mínima para ser titular del IMV y calcula con el motor este caso: {\"application_date\":\"2026-06-01\",\"applicant_id\":\"adult\",\"persons\":[{\"id\":\"adult\",\"date_of_birth\":\"1980-01-01\",\"legal_residence_in_spain\":true,\"effective_residence_in_spain\":true,\"continuous_legal_effective_residence_since\":\"2020-01-01\"}],\"domicile\":{\"co_resident_ids\":[\"adult\"],\"same_domicile_since\":\"2020-01-01\"},\"relationships\":[],\"applicant_history\":{\"independent_from_parents_since\":\"2010-01-01\"},\"economic\":{\"countable_income_annual_eur\":0,\"net_worth_eur\":0,\"non_corporate_assets_eur\":0}}. Dime la edad mínima y el total mensual."
+}'
+```
+
+Esto es lo que hizo el agente con el cerebro de la fase 1 (LoRA GRPO), resumido de
+[`results/fase4/phase4_json.json`](results/fase4/phase4_json.json):
+
+| Paso | Acción | Observación |
+|---|---|---|
+| 1 | `search_knowledge_base("Edad mínima para ser titular del IMV")` | Fragmento `ss-imv-0007` de la página de la Seguridad Social: los titulares deben tener «una edad mínima de 23 años» |
+| 2 | `calcular_imv(case=…)` con el caso de la petición | `status: eligible`, IMV 733,60 €, CAPI 0,00 €, total 733,60 € |
+| 3 | `final_answer` | «La edad mínima para ser titular del IMV es 23 años. El total mensual es 733.6 euros. Fragmentos consultados: [ss-imv-0007]» |
+
+La respuesta es correcta, cita su fuente y usa las dos herramientas que pide la tarea; gastó
+13.574 tokens. La respuesta completa de la API trae además el pensamiento de cada paso, el
+modelo usado y `tokens_used`. Las otras 22 tareas, con sus aciertos y fallos, están en el
+mismo fichero.
+
 ## Estado
 
 | Fase | Carpeta | Endpoint | Estado |
@@ -134,4 +190,4 @@ uv run --extra train --extra rag --extra agent python -m agent.evaluate --brains
 
 - Javier Escobar Serrano
 - Javier Ahumada
-- Marcos
+- Marcos Garrido
