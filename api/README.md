@@ -45,7 +45,7 @@ Todo se configura en `.env`. Hay una plantilla en [`.env.example`](../.env.examp
 | `ARCA_TOOLS_BRAIN` | `base` (por defecto) o `rlm` | Cerebro de `/tools`. `base` es el que mejor resultado da |
 | `ARCA_IMV_REPORTS_DIR` | `reports/imv` (por defecto) | Dónde escribe `guardar_informe` |
 | `ARCA_TOOLS_TRACE_DIR` | vacía | Si se define, guarda una traza completa de cada petición a `/tools` |
-| `ARCA_RAG_CHUNKING`, `ARCA_RAG_LAMBDA`, `ARCA_RAG_MIN_SCORE` | `recursive:800:100`, `0.1`, `0` (por defecto) | Configuración de `/rag`; los valores por defecto son los elegidos en `rag/README.md` |
+| `ARCA_RAG_CHUNKING`, `ARCA_RAG_LAMBDA`, `ARCA_RAG_MIN_SCORE` | `recursive:800:100`, `0.2`, `0` (por defecto) | Configuración de `/rag`; los valores por defecto son los elegidos en `rag/README.md` |
 | `ARCA_TEAM`, `ARCA_DOMAIN` | — | Aparecen en `/health` |
 | `HF_TOKEN`, `HF_HOME` | — | Descarga de modelos de Hugging Face |
 
