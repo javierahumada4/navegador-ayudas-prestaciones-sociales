@@ -1,0 +1,18 @@
+{
+  "lower + \\w+": {
+    "recall@1": 0.2,
+    "recall@3": 0.31,
+    "recall@5": 0.45,
+    "recall@10": 0.52,
+    "mrr": 0.29863596491228067,
+    "n_questions": 50
+  },
+  "accents folded + stop words": {
+    "recall@1": 0.18,
+    "recall@3": 0.33,
+    "recall@5": 0.4,
+    "recall@10": 0.5,
+    "mrr": 0.285977956254272,
+    "n_questions": 50
+  }
+}

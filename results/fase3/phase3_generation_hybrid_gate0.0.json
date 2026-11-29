@@ -66,7 +66,7 @@
     {
       "id": "g05",
       "question": "¿Cuánto tiempo de residencia previa en España se exige para solicitar el IMV?",
-      "answer": "[ss-imv-0004] El documento [ss-imv-0004] establece que se exige residencia legal y efectiva en España durante al menos el año inmediatamente anterior a la solicitud. No se exige este plazo para ciertos grupos, como menores incorporados a una unidad de convivencia por nacimiento, adopción, reagrupación familiar, guarda con fines de adopción o acogimiento familiar permanente, y mujeres víctimas de violencia de género. \n\nPor lo tanto, la respuesta es: [ss-imv-0004].",
+      "answer": "[ss-imv-0004] El documento [ss-imv-0004] establece que se exige residencia legal y efectiva en España durante al menos el año inmediatamente anterior a la solicitud. No se exige este plazo para ciertos grupos, como menores incorporados a una unidad de convivencia por nacimiento, adopción, reagrupación familiar o víctimas de violencia de género. Por lo tanto, la respuesta es:\n\n[ss-imv-0004] El requisito de residencia previa en España de al menos un año se exige para solicitar el IMV, salvo en casos específicos.",
       "citations": [
         "ss-imv-0004"
       ],
@@ -396,7 +396,7 @@
     {
       "id": "g32",
       "question": "Si me voy al extranjero más de 90 días sin avisar, ¿es una infracción y qué consecuencias tiene para volver a pedir la prestación?",
-      "answer": "[ley-19-2021-0265] El desplazamiento al extranjero, por tiempo superior a noventa días al año, sin haber comunicado ni justificado al Instituto Nacional de la Seguridad Social con carácter previo su salida de España, es una infracción.\n\n[ley-19-2021-0269] Si la infracción es la prevista en el apartado 4.c) del artículo anterior, los beneficiarios no podrán solicitar una nueva prestación durante un periodo de seis meses, a contar desde la fecha de la resolución por la que se imponga la sanción.",
+      "answer": "[ley-19-2021-0265] El desplazamiento al extranjero, por tiempo superior a noventa días al año, sin haber comunicado ni justificado al Instituto Nacional de la Seguridad Social con carácter previo su salida de España, es una infracción.\n\n[ley-19-2021-0269] Si la infracción es la prevista en el apartado 4.c) del artículo anterior, los beneficiarios no podrán solicitar una nueva prestación durante un periodo de seis meses, a contar desde la fecha de la resolución por la que se imponga la sanción.\n\nNo lo sé: los documentos del corpus no contienen información suficiente para responder a esta pregunta.",
       "citations": [
         "ley-19-2021-0265",
         "ley-19-2021-0269"
@@ -493,7 +493,7 @@
     {
       "id": "g40",
       "question": "¿Cómo se determina el importe de renta exenta en el incentivo al empleo?",
-      "answer": "[rd-789-2022-0054] El importe de la renta exenta se determina aplicando los porcentajes previstos en el anexo III, según el incremento de rentas del trabajo o de la actividad económica por cuenta propia en el ejercicio fiscal previo al año de la revisión, respecto a las rentas obtenidas un año antes. \n\n[rd-789-2022-0056] La exención tiene una periodicidad anual y se hará efectiva con ocasión de la revisión y actualización del ingreso mínimo vital, según lo dispuesto en el artículo 16.3 de la Ley 19/2021, de 20 de diciembre.",
+      "answer": "[rd-789-2022-0054] El importe de la renta exenta se determina aplicando los porcentajes previstos en el anexo III, según el incremento de rentas del trabajo o de la actividad económica por cuenta propia en el ejercicio fiscal previo al año de la revisión, con respecto a las rentas obtenidas un año antes. \n\n[rd-789-2022-0056] La exención tiene una periodicidad anual y se hará efectiva con ocasión de la revisión y actualización del ingreso mínimo vital, según lo dispuesto en el artículo 16.3 de la Ley 19/2021.",
       "citations": [
         "rd-789-2022-0054",
         "rd-789-2022-0056"
@@ -516,7 +516,7 @@
     {
       "id": "g42",
       "question": "Mi hijo cumple 18 años a mitad de año: ¿hasta cuándo seguiré cobrando el complemento de ayuda para la infancia?",
-      "answer": "[rd-789-2022-0059] La extinción del complemento de ayuda para la infancia o, en su caso, la modificación de su cuantía surtirá efectos a partir del día 1 de enero del año siguiente a aquél en el que se dejaron de concurrir los motivos que dieron lugar a su concesión o el menor cumplió la mayoría de edad.\n\n[ley-19-2021-0301] c) Que el complemento de ayuda a la infancia que le corresponda sea igual o superior que el importe de la prestación por hijo a cargo que viniese percibiendo.\n\n[ley-19-2021-0306] 7. El complemento de ayuda para la infancia será incompatible con la asignación económica por hijo o menor a cargo sin discapacidad o con discapacidad inferior al 33 por ciento. En consecuencia, una vez se hubiera optado por una de las dos prestaciones de conformidad con lo previsto en el apartado 9, la otra prestación quedará extinguida.\n\nLa respuesta es: **Hasta el 1 de enero del año siguiente al que se dejaron de concurrir los motivos que dieron lugar a la concesión del complemento de ayuda para la infancia o al momento en que el menor cumple la mayoría de edad**.",
+      "answer": "[rd-789-2022-0059] La extinción del complemento de ayuda para la infancia o, en su caso, la modificación de su cuantía surtirá efectos a partir del día 1 de enero del año siguiente a aquél en el que se dejaron de concurrir los motivos que dieron lugar a su concesión o el menor cumplió la mayoría de edad.\n\n[ley-19-2021-0301] c) Que el complemento de ayuda a la infancia que le corresponda sea igual o superior que el importe de la prestación por hijo a cargo que viniese percibiendo.\n\n[ley-19-2021-0306] 7. El complemento de ayuda para la infancia será incompatible con la asignación económica por hijo o menor a cargo sin discapacidad o con discapacidad inferior al 33 por ciento. En consecuencia, una vez se hubiera optado por una de las dos prestaciones de conformidad con lo previsto en el apartado 9, la otra prestación quedará extinguida.\n\nLa respuesta es: **Hasta el día 1 de enero del año siguiente al que se dejaron de concurrir los motivos que dieron lugar a la concesión del complemento de ayuda para la infancia o al cumplimiento de la mayoría de edad por parte del menor.**",
       "citations": [
         "rd-789-2022-0059",
         "ley-19-2021-0301",
