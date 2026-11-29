@@ -187,7 +187,10 @@ def conversations() -> list[dict]:
          "¿Por qué motivo?", {"type": "regex", "value": r"(?i)ingres|renta"}),
         ("C05", "Busca en la base de conocimiento cuántos meses debe llevar constituida la unidad de convivencia antes de pedir el IMV.",
          "Si vivimos juntos desde hace cuatro meses, ¿podemos pedirlo ya?",
-         {"type": "regex", "value": r"(?i)\bno\b|todav[ií]a no|a[uú]n no"}),
+         {"type": "all", "checks": [  # "no", and the right reason: six months
+             {"type": "regex", "value": r"(?i)\bno\b|todav[ií]a no|a[uú]n no"},
+             {"type": "any", "checks": [number(6), {"type": "regex", "value": r"(?i)\bseis meses"}]},
+         ]}),
     ]
     return [{"id": cid, "turns": [first, second], "check": check} for cid, first, second, check in rows]
 

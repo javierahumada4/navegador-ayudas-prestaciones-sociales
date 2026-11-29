@@ -96,7 +96,7 @@
   "memory:rlm": {
     "summary": {
       "n": 5,
-      "correct": 5,
+      "correct": 4,
       "recomputed": 2
     },
     "rows": [
@@ -175,7 +175,7 @@
           "La unidad de convivencia debe ser constituida por al menos 12 meses antes de pedir el IMV.\n\nFragmentos consultados: [ss-imv-0007]",
           "La unidad de convivencia debe ser constituida por al menos 12 meses antes de pedir el IMV. Si vivimos juntos desde hace solo 4 meses, no cumplimos con el requisito mínimo de 12 meses.\n\nAcción: No puedo resolver esta pregunta con las herramientas disponibles.\n\nObservación: No puedo resolver esta pregunta con las herramientas disponibles."
         ],
-        "correct": true,
+        "correct": false,
         "second_turn_tools": [],
         "tokens_used": 18820,
         "wall_s": 8.9
