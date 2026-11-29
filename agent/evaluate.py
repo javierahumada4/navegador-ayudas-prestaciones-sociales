@@ -10,6 +10,8 @@ brain with our JSON agent and with the smolagents code agent::
 Metrics per (agent, brain):
 
 - ``success_rate``: chained tasks (T*) whose run finished and whose answer passes the check.
+- ``strict_success_rate``: the same, and the run also called every tool the task needs. A right
+  answer without the chain (a figure from memory, a report claimed but never saved) does not count.
 - ``impossible_ok``: impossible tasks (I*) where the agent said it could not, instead of inventing.
 - ``required_tools_rate``: runs that used every tool the task needs (the chain really happened).
 - ``mean_steps`` / ``mean_tokens`` / ``mean_wall_s``: cost of a run.
@@ -98,6 +100,9 @@ def summarize(rows: list[dict]) -> dict:
     return {
         "n": len(rows),
         "success_rate": sum(r["correct"] for r in chained) / max(len(chained), 1),
+        # a right answer is not enough: every tool the task needs must have been called
+        "strict_success_rate": sum(r["correct"] and r["required_tools_used"] for r in chained)
+        / max(len(chained), 1),
         "impossible_ok": sum(r["correct"] for r in impossible) / max(len(impossible), 1),
         "required_tools_rate": sum(r["required_tools_used"] for r in chained) / max(len(chained), 1),
         "mean_steps": sum(r["n_steps"] for r in rows) / n,
@@ -109,14 +114,15 @@ def summarize(rows: list[dict]) -> dict:
 
 def markdown(results: dict) -> str:
     lines = [
-        "| agente | cerebro | éxito (T) | imposibles OK | cadena completa | pasos | tokens | s/tarea |",
-        "|---|---|---:|---:|---:|---:|---:|---:|",
+        "| agente | cerebro | respuesta correcta | correcta y cadena completa | imposibles OK | cadena completa | pasos | tokens | s/tarea |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for key, res in results.items():
         s = res["summary"]
         agent, brain = key.split(":")
         lines.append(
-            f"| {agent} | {brain} | {s['success_rate']:.2f} | {s['impossible_ok']:.2f} | "
+            f"| {agent} | {brain} | {s['success_rate']:.2f} | {s['strict_success_rate']:.2f} | "
+            f"{s['impossible_ok']:.2f} | "
             f"{s['required_tools_rate']:.2f} | {s['mean_steps']:.1f} | {s['mean_tokens']:.0f} | "
             f"{s['mean_wall_s']:.0f} |"
         )

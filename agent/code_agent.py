@@ -7,6 +7,9 @@ agent here uses **the same model, decoding, tools and timeouts** as our JSON age
 
 - ``PoolModel`` is a smolagents ``Model`` that generates with ``agent.models`` (same weights
   pool, greedy, same ``enable_thinking`` per brain); the action format is the only difference.
+- The same domain rules as the JSON agent (``CODE_AGENT_INSTRUCTIONS``): answer in Spanish,
+  amounts only from ``calcular_imv``, cases passed through ``json.loads``, abstain when a fact is
+  missing.
 - Every tool of ``agent_registry()`` is wrapped as a smolagents ``Tool`` whose ``forward`` goes
   through ``call_with_timeout`` (same per-tool limits) and refuses ``guardar_informe`` unless the
   task asks for a report (same rule as the JSON agent). Failures raise, so the code agent sees an
@@ -21,6 +24,7 @@ import time
 from collections.abc import Callable
 
 from agent.models import BrainSpec, brain_spec
+from agent.prompts import CODE_AGENT_INSTRUCTIONS
 from agent.react_agent import (
     TOOL_TIMEOUTS,
     Generator,
@@ -140,6 +144,7 @@ def run_code_agent(task: str, max_steps: int = 10, brain: str = "base",
         model=make_model(spec, generator),
         max_steps=max_steps,
         additional_authorized_imports=["json", "math"],
+        instructions=CODE_AGENT_INSTRUCTIONS,
         verbosity_level=0,
     )
     started = time.perf_counter()

@@ -69,3 +69,11 @@ def test_messages_are_flattened_to_alternating_chat():
         {"role": "tool-response", "content": [{"type": "text", "text": "b"}]},
     ])
     assert chat == [{"role": "system", "content": "s"}, {"role": "user", "content": "a\nb"}]
+
+
+def test_code_agent_gets_the_same_domain_rules_as_the_json_agent():
+    gen = scripted(code("final_answer('ok')"))
+    run_code_agent("Calcula el IMV.", max_steps=2, brain="base", generator=gen,
+                   registry_factory=registry)
+    first_prompt = json.dumps(gen.calls[0], ensure_ascii=False)
+    assert "SOLO de calcular_imv" in first_prompt and "json.loads" in first_prompt

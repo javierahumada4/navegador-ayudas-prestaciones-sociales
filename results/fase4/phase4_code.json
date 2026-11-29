@@ -3,6 +3,7 @@
     "summary": {
       "n": 23,
       "success_rate": 0.1,
+      "strict_success_rate": 0.0,
       "impossible_ok": 0.0,
       "required_tools_rate": 0.05,
       "mean_steps": 4.043478260869565,

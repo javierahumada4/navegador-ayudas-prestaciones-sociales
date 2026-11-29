@@ -3,6 +3,7 @@
     "summary": {
       "n": 23,
       "success_rate": 0.45,
+      "strict_success_rate": 0.2,
       "impossible_ok": 0.3333333333333333,
       "required_tools_rate": 0.5,
       "mean_steps": 3.1739130434782608,
@@ -2487,6 +2488,7 @@
     "summary": {
       "n": 23,
       "success_rate": 0.4,
+      "strict_success_rate": 0.25,
       "impossible_ok": 1.0,
       "required_tools_rate": 0.55,
       "mean_steps": 2.652173913043478,
@@ -4439,6 +4441,7 @@
     "summary": {
       "n": 23,
       "success_rate": 0.55,
+      "strict_success_rate": 0.1,
       "impossible_ok": 0.6666666666666666,
       "required_tools_rate": 0.1,
       "mean_steps": 2.652173913043478,
