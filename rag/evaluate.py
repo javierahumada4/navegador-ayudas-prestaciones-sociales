@@ -208,16 +208,15 @@ def run_lambda(chunking: str, persist_dir: str) -> None:
 
 INSTRUCTIONS = {
     "none": "",
-    "default": DEFAULT_QUERY_INSTRUCTION,
+    "user-question-en": (
+        "Given a user question, retrieve the passages from the knowledge base that answer it."
+    ),
     "generic": "Given a web search query, retrieve relevant passages that answer the query",
     "legal-en": (
         "Given a question about the Spanish minimum income benefit (IMV), retrieve the legal "
         "provision that answers it"
     ),
-    "legal-es": (
-        "Dada una pregunta sobre el ingreso mínimo vital, recupera el artículo de la norma que "
-        "la responde"
-    ),
+    "legal-es": DEFAULT_QUERY_INSTRUCTION,  # the default since the ablation
 }
 
 

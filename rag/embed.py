@@ -11,8 +11,11 @@ from __future__ import annotations
 import numpy as np
 
 DEFAULT_MODEL = "Qwen/Qwen3-Embedding-0.6B"
+# Chosen with the instruction ablation (rag/README.md): in the language of the corpus it beats the
+# generic English instructions; no instruction at all scores about the same on our 50 questions.
 DEFAULT_QUERY_INSTRUCTION = (
-    "Given a user question, retrieve the passages from the knowledge base that answer it."
+    "Dada una pregunta sobre el ingreso mínimo vital, recupera el artículo de la norma que "
+    "la responde"
 )
 
 
