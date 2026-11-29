@@ -9,6 +9,12 @@ uv run --extra train --extra rag arca-api   # http://localhost:8000/docs
 docker compose up api
 ```
 
+> **Sin GPU, pon `ARCA_WARMUP=0` en `.env`.** Al arrancar, la API carga el modelo de cada fase
+> en segundo plano. En CPU cada copia de Qwen3-1.7B ocupa unos 7 GB en float32, y las cuatro
+> juntas superan la memoria que Docker Desktop da al contenedor. Entonces el contenedor se cae
+> y las peticiones fallan con la conexión cerrada. Con `ARCA_WARMUP=0` cada fase carga su
+> modelo con su primera petición. Conviene probar las fases de una en una.
+
 | Método y ruta | Fase | Estado | Detrás |
 |---|---|---|---|
 | `GET /health` | — | Listo | Estado de cada fase, equipo y dominio |
