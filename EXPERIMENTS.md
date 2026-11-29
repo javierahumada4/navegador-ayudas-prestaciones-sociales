@@ -561,3 +561,128 @@ ablaciones:
 - **Un fallo nuevo de la generación:** en 3 o 4 preguntas, en todas las configuraciones, la
   respuesta es solo una lista de citas, sin texto. La comprobación de citas no lo detecta. Una
   salvaguarda que lo trate como una respuesta vacía sería el siguiente paso.
+
+---
+
+### 2026-11-29 · Fase 4 · Banco del agente con los tres cerebros
+
+**Qué queríamos saber.** Qué cerebro resuelve mejor tareas que encadenan herramientas y a qué
+coste. En particular, si ayuda haber entrenado el modelo en la fase 1.
+
+**Qué hicimos.** `agent.evaluate` con el agente JSON sobre las 20 tareas encadenadas y las 3
+imposibles: decodificación greedy, como máximo 8 pasos y la BDNS en vivo. Los tres cerebros
+usan los pesos de Qwen3-1.7B:
+- `base`, sin razonamiento;
+- `rlm`, con el LoRA GRPO de la fase 1;
+- `thinking`, con el razonamiento nativo.
+
+Antes de medir, quitamos `consultar_boe`: el texto de la ley ya lo cubre la base de
+conocimiento. Las 4 tareas que la usaban se reescribieron para combinar la base de conocimiento
+con el motor o con la BDNS.
+
+**Qué pasó.**
+
+| Cerebro | Respuesta correcta | Correcta y cadena completa | Imposibles | Pasos | Tokens | s/tarea |
+|---|---:|---:|---:|---:|---:|---:|
+| base | 0,45 | 0,20 | 1 de 3 | 3,2 | 15.345 | 15 |
+| rlm | 0,40 | 0,25 | 3 de 3 | 2,7 | 12.591 | 12 |
+| thinking | 0,55 | 0,10 | 2 de 3 | 2,7 | 14.543 | 31 |
+
+- **La comprobación automática se dejaba engañar.** Al revisar las trazas vimos respuestas que
+  la pasaban sin haber hecho la cadena: convocatorias inventadas, una cifra de la ley
+  recordada, un informe que se decía guardado y no existía. Por eso añadimos la medida
+  «correcta y cadena completa», que exige además haber llamado a todas las herramientas de la
+  tarea. Se recalcula con las respuestas ya guardadas.
+
+**Qué concluimos.**
+- **thinking acierta más respuestas, pero responde de memoria:** es el que menos cadenas
+  completa.
+- **El LoRA de la fase 1 empata con el base en la tarea principal** (5 frente a 4 de 20), pero
+  es el único que resuelve las 3 imposibles y el más barato.
+- **Al LoRA le cuesta el formato:** en 9 de 23 tareas responde en texto plano sin
+  `final_answer`, y alguna vez escribe dentro de la respuesta acciones que nunca ejecutó. Es
+  lo esperable en un modelo entrenado para cerrar con `<answer>` sin herramientas.
+
+---
+
+### 2026-11-29 · Fase 4 · Memoria multi-turno
+
+**Qué queríamos saber.** Por qué en una prueba anterior a través de la API ninguna de las dos
+conversaciones recordaba el turno anterior.
+
+**Qué hicimos.**
+- **Leímos las trazas de esa prueba.** En una conversación, el segundo turno volvió a calcular
+  y chocó con el fallo de las personas repetidas, ya corregido en `calcular_imv`. En la otra,
+  el modelo tenía el dato y no lo usó.
+- **Cambiamos cómo llegan los turnos anteriores:** antes iban como texto dentro del prompt de
+  sistema y ahora llegan como mensajes reales de usuario y asistente. Además, el prompt pide
+  reutilizar una respuesta anterior en lugar de recalcularla.
+- **Creamos 5 conversaciones de dos turnos** (`agent/bench/conversations.jsonl`), en las que el
+  segundo turno no se puede responder sin el primero.
+
+**Qué pasó.**
+- **Recuerdan el primer turno:** base 3 de 5, rlm 4 de 5 y thinking 3 de 5.
+- **El base vuelve a llamar a herramientas en el segundo turno en las 5 conversaciones;** rlm y
+  thinking, solo en 2.
+- **Tuvimos que endurecer una comprobación.** En C05, el LoRA decía que hacían falta 12 meses
+  de convivencia y pasaba porque solo se buscaba un «no». Ahora exige también los seis meses.
+
+**Qué concluimos.** La memoria entre turnos funciona. Lo que falla es el razonamiento sobre el
+dato recordado, por ejemplo calcular cuántos años faltan para los 23.
+
+---
+
+### 2026-11-29 · Fase 4 · Agente de código frente a agente JSON
+
+**Qué queríamos saber.** Si se cumple lo que dice el artículo de CodeAct: que escribir las
+acciones en Python necesita menos pasos y se recupera mejor de los errores.
+
+**Qué hicimos.** Ejecutamos el banco con el `CodeAgent` de smolagents: el mismo cerebro base,
+las mismas herramientas y los mismos timeouts.
+- **Primera ejecución:** usaba el prompt de smolagents, en inglés y sin las reglas del dominio.
+- **Segunda ejecución:** le dimos las mismas reglas que al agente JSON, adaptadas a Python.
+
+**Qué pasó.**
+
+| | Primera ejecución | Con las reglas del dominio |
+|---|---:|---:|
+| Respuestas correctas | 0,10 | 0,15 |
+| Correctas y con la cadena completa | 0,00 | 0,10 |
+| Pasos | 4,0 | 4,9 |
+| Tokens | 24.119 | 36.949 |
+
+En las dos ejecuciones los fallos son los mismos:
+- responde en inglés;
+- calcula los importes por su cuenta en lugar de llamar al motor;
+- copia el JSON de la tarea como código Python, donde `true` no existe.
+
+**Qué concluimos.** Con un modelo de 1,7B no se cumple lo de CodeAct. El agente JSON completa el
+doble de cadenas con menos pasos y menos de la mitad de tokens.
+
+---
+
+### 2026-11-29 · Fase 4 · Ablaciones: BDNS rota y presupuesto de memoria
+
+**Qué queríamos saber.**
+- Qué hace el agente cuando una herramienta falla siempre.
+- Qué pasa si el presupuesto de memoria es mucho menor.
+
+**Qué hicimos.** Con el cerebro base:
+- **BDNS rota:** `consultar_ayudas` falla en todas las llamadas, en las 5 tareas que la usan.
+- **Memoria reducida:** `ARCA_AGENT_TOKEN_BUDGET` = 1500 en lugar de 6000.
+
+**Qué pasó.**
+- **BDNS rota:** 4 de 5 respuestas pasan la comprobación, pero solo 1 de 5 tiene la cadena
+  completa.
+  - En T09 y T12, el agente dice que no ha podido conectar y responde con lo que sí obtuvo.
+  - En T03 y T08 nombra convocatorias sin haber llamado a la BDNS.
+- **Memoria de 1500 tokens:**
+  - el éxito no cambia (0,45 y 0,20);
+  - gasta un 7 % más de tokens, por las llamadas de resumen;
+  - repite más llamadas idénticas (3 ejecuciones cortadas por bucle, frente a 1);
+  - no resuelve ninguna de las 3 tareas imposibles.
+
+**Qué concluimos.**
+- **Ante una herramienta rota, el agente a veces lo reconoce y a veces inventa.** La salvaguarda
+  de cifras no detecta títulos de convocatoria inventados.
+- **Recortar la memoria no ahorra tokens:** resumir cuesta más de lo que se ahorra.

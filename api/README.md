@@ -15,7 +15,7 @@ docker compose up api
 | `POST /reasoning` | 1 | Listo | `rlm.inference.ReasoningModel`: Qwen3-1.7B con el LoRA GRPO final |
 | `POST /tools` | 2 | Listo | `tool_use.executor.ToolLoop` con `calcular_imv`, `consultar_ayudas` y `guardar_informe` |
 | `POST /rag` | 3 | Listo | `rag.generate.RagPipeline`: recuperación híbrida sobre la normativa del IMV y respuesta con citas |
-| `POST /agent` | 4 | Pendiente (`501`) | — |
+| `POST /agent` | 4 | Listo | `agent.react_agent.ReActAgent`: bucle ReAct con las herramientas de la fase 2 y la base de conocimiento de la fase 3 |
 
 `/reasoning` recibe `question` y, opcionalmente, `expected_answer` y `max_new_tokens`. Devuelve:
 
@@ -34,6 +34,12 @@ Devuelve la respuesta, los fragmentos recuperados con su fuente y puntuación, y
 Todas las citas apuntan a fragmentos recuperados; si no hay ninguna válida, la respuesta es
 «No lo sé».
 
+`/agent` recibe `task`, `max_steps`, `brain` (`base`, `rlm` o `thinking`) y, para conversar en
+varios turnos, `session_id`: `"new"` abre una conversación y la respuesta trae el id que hay que
+enviar en los turnos siguientes. Devuelve la respuesta final y todos los pasos (pensamiento,
+acción y observación). Al arrancar, la API hace una llamada corta a cada fase en segundo plano,
+para que la primera petición real no pague la carga de los modelos (`ARCA_WARMUP=0` lo desactiva).
+
 ## Configuración
 
 Todo se configura en `.env`. Hay una plantilla en [`.env.example`](../.env.example).
@@ -46,6 +52,8 @@ Todo se configura en `.env`. Hay una plantilla en [`.env.example`](../.env.examp
 | `ARCA_IMV_REPORTS_DIR` | `reports/imv` (por defecto) | Dónde escribe `guardar_informe` |
 | `ARCA_TOOLS_TRACE_DIR` | vacía | Si se define, guarda una traza completa de cada petición a `/tools` |
 | `ARCA_RAG_CHUNKING`, `ARCA_RAG_LAMBDA`, `ARCA_RAG_MIN_SCORE` | `recursive:800:100`, `0.2`, `0` (por defecto) | Configuración de `/rag`; los valores por defecto son los elegidos en `rag/README.md` |
+| `ARCA_AGENT_TOKEN_BUDGET`, `ARCA_AGENT_SESSION_BUDGET` | `6000`, `1500` (por defecto) | Presupuesto de tokens de la memoria de `/agent` dentro de una ejecución y entre turnos |
+| `ARCA_WARMUP` | `1` (por defecto) | `0` desactiva la llamada de calentamiento a cada fase al arrancar |
 | `ARCA_TEAM`, `ARCA_DOMAIN` | — | Aparecen en `/health` |
 | `HF_TOKEN`, `HF_HOME` | — | Descarga de modelos de Hugging Face |
 
@@ -68,8 +76,7 @@ Las dos formas usan [ngrok](https://ngrok.com/) y leen `NGROK_AUTHTOKEN` de `.en
   source smoke/dgx_env.sh && bash smoke/serve_ngrok.sh
   ```
 
-Antes de pasar la URL hay que comprobar en `/health` que las fases 1, 2 y 3 aparecen como
-`ready`.
+Antes de pasar la URL hay que comprobar en `/health` que las cuatro fases aparecen como `ready`.
 
 Los tests de [`tests/test_api.py`](../tests/test_api.py) comprueban que la API arranca sin
 modelos y que valida las entradas.
